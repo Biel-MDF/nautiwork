@@ -556,6 +556,43 @@ for (const page of ["/app", "/offline"]) {
   check(`página ${page} responde 200`, r.status === 200, `status ${r.status}`);
 }
 
+// 17c. App de celular (loja): login por token e API /api/mobile
+{
+  const app = new Client(`10.8.${Math.floor(Math.random() * 200)}.1`);
+  r = await app.req("POST", "/api/mobile/session", { email: candEmail, password: "senhaErrada1" });
+  check("app recusa senha errada", r.status === 401, `status ${r.status}`);
+  r = await app.req("POST", "/api/mobile/session", { email: candEmail, password: "Senha1234" });
+  const token = r.json?.token;
+  check("app entra e recebe token", r.status === 200 && typeof token === "string" && !r.headers.get("set-cookie"), `status ${r.status}`);
+  const auth = { headers: { authorization: `Bearer ${token}` } };
+  r = await app.req("GET", "/api/mobile/me", undefined, auth);
+  check("app lê a conta com o token", r.status === 200 && r.json?.email === candEmail && r.json?.role === "CANDIDATE", `status ${r.status}`);
+  r = await app.req("GET", "/api/mobile/me", undefined, { headers: { authorization: "Bearer xyz.abc.def" } });
+  check("app recusa token inválido", r.status === 401, `status ${r.status}`);
+  r = await app.req("GET", "/api/mobile/jobs?q=", undefined, auth);
+  const first = r.json?.items?.[0];
+  check("app lista vagas com rótulos", r.status === 200 && first && typeof first.workMode === "string" && "saved" in first && first.company?.initials, `status ${r.status}`);
+  check("API do app libera CORS", r.headers.get("access-control-allow-origin") === "*", "sem CORS");
+  if (first) {
+    r = await app.req("GET", `/api/mobile/jobs/${first.id}`, undefined, auth);
+    check("app abre o detalhe da vaga", r.status === 200 && r.json?.id === first.id && typeof r.json?.description === "string", `status ${r.status}`);
+    r = await cand.req("POST", "/api/mobile/saved", { jobId: first.id });
+    check("app não salva sem token (nem com cookie)", r.status === 401, `status ${r.status}`);
+    r = await app.req("POST", "/api/mobile/saved", { jobId: first.id }, auth);
+    const was = r.json?.saved;
+    check("app salva vaga com o token", r.status === 200 && typeof was === "boolean", `status ${r.status}`);
+    if (typeof was === "boolean") await app.req("POST", "/api/mobile/saved", { jobId: first.id }, auth);
+  }
+  r = await app.req("GET", "/api/mobile/applications", undefined, auth);
+  check("app lista as candidaturas", r.status === 200 && Array.isArray(r.json?.items), `status ${r.status}`);
+  r = await app.req("GET", "/api/mobile/notifications", undefined, auth);
+  check("app lista os avisos", r.status === 200 && Array.isArray(r.json?.items), `status ${r.status}`);
+  r = await app.req("GET", "/api/mobile/saved", undefined, auth);
+  check("app lista as vagas salvas", r.status === 200 && Array.isArray(r.json?.items), `status ${r.status}`);
+  r = await app.req("DELETE", "/api/mobile/account", { password: "senhaErrada1", confirm: "EXCLUIR" }, auth);
+  check("app não exclui a conta com senha errada", r.status === 400, `status ${r.status}`);
+}
+
 // 18. Assistente (ligado por padrão, modelo gratuito). Sem chamar o modelo: aparece, valida e
 // respeita os modos por perfil. Com o modelo de roteiro (ASSISTANT_MOCK=1 no servidor e
 // SMOKE_ASSISTANT_STREAM=1 aqui), testa também a conversa inteira sem gastar créditos.

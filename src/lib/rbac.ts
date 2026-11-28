@@ -1,5 +1,6 @@
 import { cache } from "react";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
+import { readMobileToken } from "./mobile-token";
 import { redirect } from "next/navigation";
 import { VIEW_COOKIE, parseViewMode, viewModeRole } from "./view-mode";
 import { auth } from "./auth";
@@ -17,10 +18,12 @@ const userSelect = { id: true, name: true, email: true, role: true, active: true
 
 /** Quem está de fato logado, sem considerar o modo de visualização. Uma consulta por requisição. */
 export const realUser = cache(async () => {
-  const session = await auth();
-  if (!session?.user) return null;
-  const user = await db.user.findUnique({ where: { id: session.user.id }, select: userSelect });
-  if (!user?.active || user.sessionVersion !== (session.user.sv ?? 0)) return null;
+  // app de celular: token no cabeçalho Authorization (o site usa o cookie de sessão)
+  const bearer = (await headers()).get("authorization");
+  const who = bearer ? await readMobileToken(bearer) : await auth().then((s) => (s?.user ? { userId: s.user.id, sv: s.user.sv ?? 0 } : null));
+  if (!who) return null;
+  const user = await db.user.findUnique({ where: { id: who.userId }, select: userSelect });
+  if (!user?.active || user.sessionVersion !== who.sv) return null;
   return user;
 });
 
@@ -31,6 +34,7 @@ export const realUser = cache(async () => {
 export const viewMode = cache(async () => {
   // sem o cookie (o caso de quase todo mundo), nenhuma consulta ao banco
   const mode = parseViewMode((await cookies()).get(VIEW_COOKIE)?.value);
+  if (mode && (await headers()).get("authorization")) return null; // o app não tem modo de visualização
   if (!mode) return null;
   const real = await realUser();
   return real?.role === "ADMIN" ? mode : null;

@@ -36,7 +36,16 @@ const nextConfig = {
     ];
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      // API do app de celular: só token no cabeçalho (sem cookie), então pode ser lida de qualquer origem
+      { source: "/api/mobile/:path*", headers: [
+        { key: "Access-Control-Allow-Origin", value: "*" },
+        { key: "Access-Control-Allow-Methods", value: "GET, POST, PATCH, DELETE, OPTIONS" },
+        { key: "Access-Control-Allow-Headers", value: "Authorization, Content-Type" },
+        { key: "Access-Control-Max-Age", value: "86400" },
+      ] },
+    ];
   },
   // next/image só entrega os arquivos como estão. Com o otimizador desligado, /_next/image responde 404,
   // o que fecha falhas do Next 14 nesse endpoint que só foram corrigidas na linha 15.5.x.

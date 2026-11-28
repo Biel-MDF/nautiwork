@@ -87,3 +87,25 @@ jobs:
       - name: Log do servidor (se falhar)
         if: failure()
         run: tail -n 200 /tmp/server.log || true
+
+  app:
+    name: App de celular (tipos e build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - name: Instalar dependências
+        run: npm ci
+      - name: Checar tipos
+        run: npx tsc --noEmit
+      - name: Conferir dependências do Expo
+        run: npx expo install --check
+      - name: Empacotar (confere que o app monta)
+        run: npx expo export --platform web --output-dir /tmp/app-web
