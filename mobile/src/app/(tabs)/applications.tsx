@@ -1,10 +1,9 @@
-import { useCallback } from "react";
 import { FlatList, Pressable, RefreshControl, Text, View } from "react-native";
-import { router, useFocusEffect } from "expo-router";
+import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useAuth } from "@/lib/auth";
 import { statusTone, timeAgo } from "@/lib/format";
-import { useFetch } from "@/lib/use-fetch";
+import { useFetch, useRefreshOnFocus } from "@/lib/use-fetch";
 import type { Application } from "@/lib/types";
 import { SignInPrompt } from "@/components/SignInPrompt";
 import { Button, CompanyMark, Empty, ErrorView, Loading, Tag, s } from "@/components/ui";
@@ -16,8 +15,8 @@ const STEPS = ["SUBMITTED", "IN_REVIEW", "IN_PROCESS", "INTERVIEW", "APPROVED"];
 export default function Applications() {
   const { me } = useAuth();
   const candidate = me?.role === "CANDIDATE";
-  const { data, error, loading, refreshing, reload } = useFetch<{ items: Application[] }>(candidate ? "/api/mobile/applications" : null);
-  useFocusEffect(useCallback(() => { if (candidate) void reload(); }, [candidate])); // eslint-disable-line react-hooks/exhaustive-deps
+  const { data, error, loading, refreshing, reload, refetch } = useFetch<{ items: Application[] }>(candidate ? "/api/mobile/applications" : null);
+  useRefreshOnFocus(refetch); // volta para a aba: atualiza as etapas em silêncio
 
   if (!me) return <SignInPrompt icon="paper-plane-outline" title="Acompanhe suas candidaturas" text="Entre para ver em que etapa cada candidatura está e receber avisos quando a empresa responder." />;
   if (!candidate) return <Empty icon="business-outline" title="Área de candidatos" text="Contas de empresa acompanham os candidatos pelo painel do site." />;

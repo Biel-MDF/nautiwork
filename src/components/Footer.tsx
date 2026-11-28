@@ -22,7 +22,7 @@ export function Footer() {
           <nav key={title} aria-label={title}>
             <h2 className="text-sm font-semibold text-abyss">{title}</h2>
             <ul className="mt-3 space-y-1">
-              {links.map(([label, href]) => <li key={href}><Link href={href} className="inline-flex min-h-[36px] items-center text-sm text-abyss/70 hover:text-tide">{label}</Link></li>)}
+              {links.map(([label, href]) => <li key={href} className={href === "/app" ? "hide-in-app" : undefined}><Link href={href} className="inline-flex min-h-[36px] items-center text-sm text-abyss/70 hover:text-tide">{label}</Link></li>)}
             </ul>
           </nav>
         ))}

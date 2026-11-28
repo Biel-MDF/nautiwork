@@ -4,12 +4,13 @@ import { Stack, router, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
-import * as WebBrowser from "expo-web-browser";
+import { openSite } from "@/lib/site";
 import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { SITE_URL } from "@/lib/config";
 import { statusTone, timeAgo } from "@/lib/format";
 import { useFetch } from "@/lib/use-fetch";
+import { emitJobChange } from "@/lib/events";
 import type { JobDetail } from "@/lib/types";
 import { Button, CompanyMark, ErrorView, Loading, MatchBadge, Tag, s } from "@/components/ui";
 import { c, font, r } from "@/theme";
@@ -21,7 +22,8 @@ export default function Job() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
   const { me, refresh } = useAuth();
-  const { data: job, setData, error, loading, refreshing, reload } = useFetch<JobDetail>(`/api/mobile/jobs/${id}`);
+  // a conta entra na chave: depois de entrar pelo botão da vaga, a compatibilidade aparece na volta
+  const { data: job, setData, error, loading, refreshing, reload, refetch } = useFetch<JobDetail>(`/api/mobile/jobs/${id}${me ? `?u=${me.id}` : ""}`);
   const [busy, setBusy] = useState<"save" | "apply" | null>(null);
   const [note, setNote] = useState("");
   const [showNote, setShowNote] = useState(false);
@@ -35,7 +37,7 @@ export default function Job() {
   const save = async () => {
     if (!me) return router.push("/login");
     setBusy("save");
-    try { const { saved } = await api<{ saved: boolean }>("/api/mobile/saved", { method: "POST", body: { jobId: job.id } }); setData({ ...job, saved }); tap(); }
+    try { const { saved } = await api<{ saved: boolean }>("/api/mobile/saved", { method: "POST", body: { jobId: job.id } }); setData({ ...job, saved }); emitJobChange({ id: job.id, saved }); tap(); }
     catch (e) { say("Não deu para salvar", (e as Error).message); }
     finally { setBusy(null); }
   };
@@ -45,13 +47,13 @@ export default function Job() {
     setBusy("apply");
     try {
       await api("/api/mobile/apply", { method: "POST", body: { jobId: job.id, coverNote: note.trim() || undefined } });
-      tap(); setShowNote(false); await reload(); void refresh();
+      tap(); setShowNote(false); setNote(""); refetch(); void refresh(); emitJobChange({ id: job.id, applied: true });
       say("Candidatura enviada", "Você acompanha cada etapa na aba Candidaturas e recebe um aviso quando a empresa responder.");
     } catch (e) {
       const err = e as ApiError;
       if (err.status === 422) {
         say("Complete o seu perfil", err.message);
-        void WebBrowser.openBrowserAsync(`${SITE_URL}/candidate/profile`);
+        void openSite("/candidate/profile");
       } else say("Não deu para enviar", err.message);
     } finally { setBusy(null); }
   };

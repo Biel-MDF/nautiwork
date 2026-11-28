@@ -21,7 +21,10 @@ export const JobCard = memo(function JobCard({ job }: { job: Job }) {
               {job.company.demo && <Tag label="DEMO" />}
             </View>
           </View>
-          {job.match != null ? <MatchBadge score={job.match} /> : job.saved ? <Ionicons name="bookmark" size={20} color={c.tide} accessibilityLabel="Vaga salva" /> : null}
+          <View style={{ alignItems: "center", gap: 6 }}>
+            {job.match != null && <MatchBadge score={job.match} />}
+            {job.saved && <Ionicons name="bookmark" size={18} color={c.tide} accessibilityLabel="Vaga salva" />}
+          </View>
         </View>
         <View style={[s.row, { flexWrap: "wrap", columnGap: 14, rowGap: 4 }]}>
           <Meta icon="location-outline" text={job.location} />

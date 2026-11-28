@@ -70,8 +70,8 @@ export function Empty({ icon, title, text, action }: { icon: keyof typeof Ionico
   );
 }
 
-export function Loading() {
-  return <View style={s.center}><ActivityIndicator color={c.tide} size="large" /></View>;
+export function Loading({ compact }: { compact?: boolean }) {
+  return <View style={[s.center, compact && { minHeight: 0 }]} accessibilityLabel="Carregando"><ActivityIndicator color={c.tide} size={compact ? "small" : "large"} /></View>;
 }
 
 export function ErrorView({ message, onRetry }: { message: string; onRetry: () => void }) {

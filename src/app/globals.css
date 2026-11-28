@@ -128,3 +128,8 @@ html[data-ui-density="compact"] .gap-4 { gap: 0.75rem; }
 @media (display-mode: standalone) {
   html, body { overscroll-behavior-y: none; }
 }
+
+/* dentro do app (instalado ou aberto pelo app de loja): sem ofertas de instalar o app */
+.only-in-app { display: none; }
+html[data-in-app] .hide-in-app { display: none !important; }
+html[data-in-app] .only-in-app { display: block; }

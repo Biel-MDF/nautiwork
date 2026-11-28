@@ -1,9 +1,8 @@
 import { useRef, useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View, type TextInputInstance } from "react-native";
 import { router } from "expo-router";
-import * as WebBrowser from "expo-web-browser";
+import { openSite } from "@/lib/site";
 import { useAuth } from "@/lib/auth";
-import { SITE_URL } from "@/lib/config";
 import { LogoMark } from "@/components/Logo";
 import { Button } from "@/components/ui";
 import { c, font, r } from "@/theme";
@@ -20,7 +19,7 @@ export default function Login() {
   const submit = async () => {
     if (!email.trim() || !password) { setError("Preencha o e-mail e a senha."); return; }
     setBusy(true); setError("");
-    try { await signIn(email.trim(), password); router.back(); }
+    try { await signIn(email.trim(), password); if (router.canGoBack()) router.back(); else router.replace("/"); }
     catch (e) { setError((e as Error).message); }
     finally { setBusy(false); }
   };
@@ -45,11 +44,11 @@ export default function Login() {
         </View>
         {error ? <Text accessibilityLiveRegion="polite" style={{ color: c.coral }}>{error}</Text> : null}
         <Button title="Entrar" onPress={submit} loading={busy} style={{ marginTop: 4 }} />
-        <Pressable onPress={() => WebBrowser.openBrowserAsync(`${SITE_URL}/forgot-password`)} style={{ alignSelf: "center", padding: 8 }}>
+        <Pressable onPress={() => openSite("/forgot-password")} style={{ alignSelf: "center", padding: 8 }}>
           <Text style={{ color: c.tide, fontWeight: "600" }}>Esqueci minha senha</Text>
         </Pressable>
         <View style={{ height: 1, backgroundColor: c.line, marginVertical: 6 }} />
-        <Button title="Criar conta grátis" variant="ghost" onPress={() => WebBrowser.openBrowserAsync(`${SITE_URL}/register`)} />
+        <Button title="Criar conta grátis" variant="ghost" onPress={() => openSite("/register")} />
         <Text style={[font.small, { textAlign: "center" }]}>A conta é criada no site, com os termos de uso e a confirmação de e-mail. Depois, é só entrar aqui.</Text>
       </ScrollView>
     </KeyboardAvoidingView>

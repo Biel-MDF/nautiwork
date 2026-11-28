@@ -1,15 +1,14 @@
 import { useCallback, useEffect } from "react";
 import { FlatList, Pressable, RefreshControl, Text, View } from "react-native";
-import { router, useFocusEffect, useNavigation } from "expo-router";
-import * as WebBrowser from "expo-web-browser";
+import { router, useNavigation } from "expo-router";
+import { openSite } from "@/lib/site";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { SITE_URL } from "@/lib/config";
 import { timeAgo } from "@/lib/format";
-import { useFetch } from "@/lib/use-fetch";
+import { useFetch, useRefreshOnFocus } from "@/lib/use-fetch";
 import type { Notice } from "@/lib/types";
 import { SignInPrompt } from "@/components/SignInPrompt";
-import { Empty, ErrorView, Loading, s } from "@/components/ui";
+import { Empty, ErrorView, Loading } from "@/components/ui";
 import { c, font } from "@/theme";
 
 
@@ -19,14 +18,14 @@ function open(link: string | null) {
   const job = link.match(/^\/jobs\/([^/?#]+)/);
   if (job) return router.push({ pathname: "/jobs/[id]", params: { id: job[1] } });
   if (link.startsWith("/candidate/applications")) return router.navigate("/applications");
-  void WebBrowser.openBrowserAsync(SITE_URL + link);
+  void openSite(link);
 }
 
 export default function Notifications() {
   const { me, refresh } = useAuth();
   const nav = useNavigation();
-  const { data, setData, error, loading, refreshing, reload } = useFetch<{ items: Notice[] }>(me ? "/api/mobile/notifications" : null);
-  useFocusEffect(useCallback(() => { if (me) void reload(); }, [me?.id])); // eslint-disable-line react-hooks/exhaustive-deps
+  const { data, setData, error, loading, refreshing, reload, refetch } = useFetch<{ items: Notice[] }>(me ? "/api/mobile/notifications" : null);
+  useRefreshOnFocus(refetch);
 
   const unread = data?.items.some((n) => !n.read);
   const readAll = useCallback(async () => {
@@ -59,7 +58,7 @@ export default function Notifications() {
       data={data?.items ?? []}
       keyExtractor={(n) => n.id}
       contentContainerStyle={{ flexGrow: 1 }}
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={reload} tintColor={c.tide} colors={[c.tide]} />}
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { void reload(); void refresh(); }} tintColor={c.tide} colors={[c.tide]} />}
       ItemSeparatorComponent={() => <View style={{ height: 1, backgroundColor: c.line, marginLeft: 36 }} />}
       ListEmptyComponent={<Empty icon="notifications-off-outline" title="Nada por aqui" text="Quando uma candidatura mudar de etapa, você vê aqui." />}
       renderItem={({ item }) => (

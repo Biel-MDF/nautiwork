@@ -1,12 +1,13 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
+import { realUser } from "@/lib/rbac";
 import { db } from "@/lib/db";
 import { handle, HttpError } from "@/lib/errors";
 import { canViewImage } from "@/modules/images";
 
 export const GET = handle(async (_req: Request, { params }: { params: Promise<{ userId: string }> }) => {
-  const session = await auth();
-  const viewer = session?.user ? { id: session.user.id, role: session.user.role } : null;
+  // site (cookie) ou app (token no cabeçalho)
+  const user = await realUser();
+  const viewer = user ? { id: user.id, role: user.role } : null;
   // Sem permissão responde 404, para não revelar se a pessoa tem foto.
   if (!(await canViewImage((await params).userId, viewer))) throw new HttpError(404, "Imagem não encontrada.");
   const img = await db.userImage.findUnique({ where: { userId: (await params).userId } });

@@ -1,13 +1,22 @@
+import { useEffect } from "react";
 import { FlatList, RefreshControl, View } from "react-native";
 import { router } from "expo-router";
-import { useFetch } from "@/lib/use-fetch";
+import { useFetch, useRefreshOnFocus } from "@/lib/use-fetch";
+import { useAuth } from "@/lib/auth";
+import { onJobChange } from "@/lib/events";
+import { SignInPrompt } from "@/components/SignInPrompt";
 import type { JobCard as Job } from "@/lib/types";
 import { JobCard } from "@/components/JobCard";
 import { Button, Empty, ErrorView, Loading } from "@/components/ui";
 import { c } from "@/theme";
 
 export default function Saved() {
-  const { data, error, loading, refreshing, reload } = useFetch<{ items: Job[] }>("/api/mobile/saved");
+  const { me } = useAuth();
+  const { data, setData, error, loading, refreshing, reload, refetch } = useFetch<{ items: Job[] }>(me?.role === "CANDIDATE" ? "/api/mobile/saved" : null);
+  useRefreshOnFocus(refetch);
+  // tirou dos salvos na tela da vaga: some da lista na hora
+  useEffect(() => onJobChange((ch) => { if (ch.saved === false) setData((d) => d && { items: d.items.filter((j) => j.id !== ch.id) }); }), [setData]);
+  if (!me) return <SignInPrompt icon="bookmark-outline" title="Guarde vagas para decidir depois" text="Entre para salvar vagas e encontrá-las aqui." />;
   if (loading) return <Loading />;
   if (error) return <ErrorView message={error} onRetry={reload} />;
   return (

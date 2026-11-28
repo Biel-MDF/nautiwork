@@ -7,6 +7,8 @@ export class ApiError extends Error {
 let token: string | null = null;
 let onUnauthorized: (() => void) | null = null;
 export function setApiToken(t: string | null) { token = t; }
+/** Para imagens protegidas (foto de perfil): o mesmo token das chamadas à API. */
+export const authHeaders = (): Record<string, string> => (token ? { Authorization: `Bearer ${token}` } : {});
 export function setUnauthorizedHandler(fn: () => void) { onUnauthorized = fn; }
 
 /** Chamada à API do site. Erros viram ApiError com a mensagem em português que o servidor mandou. */

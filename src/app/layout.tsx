@@ -8,7 +8,7 @@ import { NavHistory } from "@/components/BackButton";
 import { PwaRegister } from "@/components/InstallApp";
 import { BottomNav } from "@/components/BottomNav";
 import { themeBootScript, themeCss } from "@/lib/themes";
-import { uiBootScript } from "@/lib/ui-prefs";
+import { inAppBootScript, uiBootScript } from "@/lib/ui-prefs";
 
 const display = Sora({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-display" });
 const body = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-body" });
@@ -48,7 +48,7 @@ export const metadata: Metadata = {
 export const viewport = { themeColor: "#030A1A", viewportFit: "cover" as const };
 
 const css = themeCss();
-const boot = themeBootScript() + uiBootScript();
+const boot = themeBootScript() + uiBootScript() + inAppBootScript();
 
 // Não lê cookies nem sessão: páginas sem dados pessoais ficam estáticas. A conta, a barra do
 // modo de visualização e as rotinas de validade das vagas vêm de /api/me, chamado no navegador.

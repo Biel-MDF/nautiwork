@@ -1,23 +1,48 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useFocusEffect } from "expo-router";
 import { api } from "./api";
 
-/** Busca simples com recarregar (puxar para atualizar). `key` nula não busca. */
+/**
+ * Busca com três jeitos de recarregar:
+ * - ao montar (mostra o carregando);
+ * - reload(): puxar para atualizar (mostra o indicador da lista);
+ * - refetch(): em silêncio, ao voltar para a tela.
+ * `key` nula não busca (ex.: visitante numa tela que pede login).
+ */
 export function useFetch<T>(key: string | null) {
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(!!key);
+  const [loadedKey, setLoadedKey] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
-  const alive = useRef(true);
-  useEffect(() => () => { alive.current = false; }, []);
+  const current = useRef(key);
+  useEffect(() => { current.current = key; }, [key]);
 
-  const load = useCallback(async (mode: "first" | "refresh") => {
-    if (!key) { setLoading(false); return; }
-    mode === "refresh" ? setRefreshing(true) : setLoading(true);
-    try { const d = await api<T>(key); if (alive.current) { setData(d); setError(null); } }
-    catch (e) { if (alive.current) setError((e as Error).message); }
-    finally { if (alive.current) { setLoading(false); setRefreshing(false); } }
-  }, [key]);
+  const run = useCallback((k: string) => api<T>(k).then(
+    (d) => { if (current.current === k) { setData(d); setError(null); setLoadedKey(k); } },
+    (e: Error) => { if (current.current === k) { setError(e.message); setLoadedKey(k); } },
+  ), []);
 
-  useEffect(() => { void load("first"); }, [load]);
-  return { data, setData, error, loading, refreshing, reload: () => load("refresh") };
+  useEffect(() => { if (key) void run(key); }, [key, run]);
+
+  const reload = useCallback(async () => {
+    if (!key) return;
+    setRefreshing(true);
+    await run(key);
+    setRefreshing(false);
+  }, [key, run]);
+  const refetch = useCallback(() => { if (key) void run(key); }, [key, run]);
+
+  // carregando = ainda não terminou a primeira busca desta chave
+  return { data, setData, error, loading: !!key && loadedKey !== key, refreshing, reload, refetch };
+}
+
+/** Roda `fn` quando a tela volta a ficar visível (não na primeira vez: a busca inicial já cuida). */
+export function useRefreshOnFocus(fn: () => void) {
+  const first = useRef(true);
+  const ref = useRef(fn);
+  useEffect(() => { ref.current = fn; });
+  useFocusEffect(useCallback(() => {
+    if (first.current) { first.current = false; return; }
+    ref.current();
+  }, []));
 }

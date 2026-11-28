@@ -1,24 +1,26 @@
-import { useCallback } from "react";
+import { useState } from "react";
 import { Alert, Platform, Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
-import { router, useFocusEffect } from "expo-router";
+import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
-import * as WebBrowser from "expo-web-browser";
+import { openSite } from "@/lib/site";
 import Constants from "expo-constants";
-import { absolute } from "@/lib/api";
+import { absolute, authHeaders } from "@/lib/api";
+import { useRefreshOnFocus } from "@/lib/use-fetch";
 import { useAuth } from "@/lib/auth";
-import { SITE_URL } from "@/lib/config";
 import { SignInPrompt } from "@/components/SignInPrompt";
 import { LogoMark } from "@/components/Logo";
 import { Tag, s } from "@/components/ui";
 import { c, font } from "@/theme";
 
 const roleLabel = { CANDIDATE: "Candidato", COMPANY: "Empresa", ADMIN: "Administrador" } as const;
-const web = (path: string) => WebBrowser.openBrowserAsync(SITE_URL + path, { controlsColor: c.tide, toolbarColor: c.surface });
+const web = openSite;
 
 export default function Account() {
   const { me, signOut, refresh } = useAuth();
-  useFocusEffect(useCallback(() => { void refresh(); }, [refresh]));
+  const [pulling, setPulling] = useState(false);
+  useRefreshOnFocus(() => { if (me) void refresh(); }); // números atualizados ao voltar para a aba
+  const pull = async () => { setPulling(true); await refresh(); setPulling(false); };
 
   const out = () => {
     if (Platform.OS === "web") { void signOut(); return; }
@@ -28,11 +30,11 @@ export default function Account() {
   };
 
   return (
-    <ScrollView contentContainerStyle={{ padding: 16, gap: 18, paddingBottom: 40 }} refreshControl={me ? <RefreshControl refreshing={false} onRefresh={refresh} tintColor={c.tide} /> : undefined}>
+    <ScrollView contentContainerStyle={{ padding: 16, gap: 18, paddingBottom: 40 }} refreshControl={me ? <RefreshControl refreshing={pulling} onRefresh={pull} tintColor={c.tide} colors={[c.tide]} /> : undefined}>
       {me ? (
         <View style={[s.card, { gap: 14 }, me.emperor && { borderColor: c.gold + "88" }]}>
           <View style={{ flexDirection: "row", gap: 14, alignItems: "center" }}>
-            {absolute(me.avatar) ? <Image source={{ uri: absolute(me.avatar)! }} style={{ width: 60, height: 60, borderRadius: 30 }} />
+            {absolute(me.avatar) ? <Image source={{ uri: absolute(me.avatar)!, headers: authHeaders() }} style={{ width: 60, height: 60, borderRadius: 30 }} accessibilityLabel="Sua foto" />
               : <View style={{ width: 60, height: 60, borderRadius: 30, backgroundColor: c.tide + "26", alignItems: "center", justifyContent: "center" }}>
                   <Text style={{ color: c.tide, fontWeight: "800", fontSize: 22 }}>{me.name.slice(0, 1).toUpperCase()}</Text></View>}
             <View style={{ flex: 1, gap: 3 }}>

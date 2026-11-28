@@ -105,6 +105,8 @@ jobs:
         run: npm ci
       - name: Checar tipos
         run: npx tsc --noEmit
+      - name: Lint
+        run: npx expo lint
       - name: Conferir dependências do Expo
         run: npx expo install --check
       - name: Empacotar (confere que o app monta)

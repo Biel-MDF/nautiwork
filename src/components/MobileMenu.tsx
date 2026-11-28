@@ -55,7 +55,7 @@ export function MobileMenu({ loggedIn }: { loggedIn: boolean }) {
           </ul>
           <div className="mt-2 grid gap-2 border-t border-mist pt-3">
             {assistantEnabled() && <Link href="/assistente" className="btn-ghost w-full">Assistente com IA</Link>}
-            <Link href="/app" className="btn-ghost w-full">Instalar o app</Link>
+            <Link href="/app" className="hide-in-app btn-ghost w-full">Instalar o app</Link>
           </div>
           {!loggedIn && <Link href="/login" className="btn-ghost mt-2 w-full">Entrar</Link>}
         </div>

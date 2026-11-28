@@ -25,6 +25,12 @@ export function sanitizeUi(raw: unknown): UiPrefs {
   return out as UiPrefs;
 }
 
+/** Dentro do app (site instalado na tela inicial, ou página aberta pelo app de loja com
+ * ?origem=app), o <html> ganha data-in-app e as ofertas de "instalar o app" somem (CSS). */
+export function inAppBootScript(): string {
+  return `(function(){try{var r=document.documentElement,q=new URLSearchParams(location.search).get("origem")==="app";if(q)sessionStorage.setItem("nw-in-app","1");if(q||sessionStorage.getItem("nw-in-app")||matchMedia("(display-mode: standalone)").matches||navigator.standalone)r.dataset.inApp="1"}catch(e){}})();`;
+}
+
 /** Script inline do <head>: aplica as preferências salvas antes de desenhar a página. */
 export function uiBootScript(): string {
   const allowed = Object.fromEntries(Object.entries(UI_OPTIONS).map(([k, v]) => [k, Object.keys(v.values)]));
