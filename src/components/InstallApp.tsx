@@ -9,19 +9,42 @@ let deferred: InstallEvent | null = null;
 const subs = new Set<() => void>();
 const ping = () => subs.forEach((f) => f());
 
-/** Liga o service worker (só em produção) e guarda o pedido de instalação para o botão. */
+/** Liga o service worker (só em produção), guarda o pedido de instalação e avisa quando há
+ * versão nova: a atualização só entra quando a pessoa toca em "Atualizar", nunca no meio de um formulário. */
 export function PwaRegister() {
+  const [waiting, setWaiting] = useState<ServiceWorker | null>(null);
   useEffect(() => {
-    if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) {
-      navigator.serviceWorker.register("/sw.js").catch(() => { /* sem service worker o site funciona igual */ });
-    }
     const onPrompt = (e: Event) => { e.preventDefault(); deferred = e as InstallEvent; ping(); };
     const onInstalled = () => { deferred = null; ping(); };
     window.addEventListener("beforeinstallprompt", onPrompt);
     window.addEventListener("appinstalled", onInstalled);
-    return () => { window.removeEventListener("beforeinstallprompt", onPrompt); window.removeEventListener("appinstalled", onInstalled); };
+    let reg: ServiceWorkerRegistration | undefined;
+    const onVisible = () => { if (document.visibilityState === "visible") reg?.update().catch(() => {}); };
+    if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) {
+      let reloading = false;
+      navigator.serviceWorker.addEventListener("controllerchange", () => { if (!reloading) { reloading = true; location.reload(); } });
+      navigator.serviceWorker.register("/sw.js").then((r) => {
+        reg = r;
+        // só avisa se já havia uma versão controlando a página (na primeira instalação não há o que atualizar)
+        const track = (w: ServiceWorker | null) => w?.addEventListener("statechange", () => { if (w.state === "installed" && navigator.serviceWorker.controller) setWaiting(w); });
+        if (r.waiting && navigator.serviceWorker.controller) setWaiting(r.waiting);
+        r.addEventListener("updatefound", () => track(r.installing));
+      }).catch(() => { /* sem service worker o site funciona igual */ });
+      document.addEventListener("visibilitychange", onVisible);
+    }
+    return () => {
+      window.removeEventListener("beforeinstallprompt", onPrompt); window.removeEventListener("appinstalled", onInstalled);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
   }, []);
-  return null;
+  if (!waiting) return null;
+  return (
+    <div role="status" className="fixed inset-x-3 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-50 mx-auto flex max-w-md items-center gap-3 rounded-panel border border-mist bg-casco p-3 shadow-[0_16px_40px_rgb(0_0_0/var(--shade-a))] sm:bottom-6 motion-safe:animate-menu">
+      <p className="flex-1 text-sm">Há uma versão nova do Nautiwork.</p>
+      <button type="button" className="btn-ghost px-3" onClick={() => setWaiting(null)}>Depois</button>
+      <button type="button" className="btn-primary px-3" onClick={() => waiting.postMessage("atualizar")}>Atualizar</button>
+    </div>
+  );
 }
 
 type Env = "installed" | "prompt" | "ios" | "other";

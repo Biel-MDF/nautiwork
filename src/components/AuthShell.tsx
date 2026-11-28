@@ -32,7 +32,7 @@ export function AuthShell({ title, subtitle, notice, children }: {
         ))}
       </svg>
 
-      <header className="relative z-10 flex items-center justify-between px-5 pt-5 sm:px-10 sm:pt-8">
+      <header className="relative z-10 flex items-center justify-between px-5 pt-[calc(1.25rem+env(safe-area-inset-top))] sm:px-10 sm:pt-8">
         <div className="flex items-center gap-2"><BackButton /><Link href="/" aria-label="Nautiwork, voltar à página inicial" className="inline-flex"><Logo /></Link></div>
         <ThemeButton />
       </header>

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { notFound } from "next/navigation";
+import { assistantEnabled } from "@/modules/assistant/config";
 import { AssistantPage } from "@/components/assistant/AssistantPage";
 
 export const metadata: Metadata = {
@@ -10,6 +12,7 @@ export const metadata: Metadata = {
 
 // Página estática: quem está conversando e o modo são lidos no navegador.
 export default function Assistente() {
+  if (!assistantEnabled()) notFound();
   return (
     <main className="mx-auto w-full max-w-4xl px-4 py-6 sm:py-8">
       <h1 className="text-2xl font-semibold sm:text-3xl">Assistente com IA</h1>

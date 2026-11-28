@@ -29,12 +29,16 @@ const nextConfig = {
     return { beforeFiles: [{ source: "/", missing: noSession, destination: "/visitante" }] };
   },
   async redirects() {
-    return [{ source: "/visitante", destination: "/", permanent: true }];
+    return [
+      { source: "/visitante", destination: "/", permanent: true },
+      // assistente desligado (até a IA ser liberada): o endereço leva ao início em vez de uma página vazia
+      ...(process.env.NEXT_PUBLIC_ASSISTANT === "1" || process.env.ASSISTANT_MOCK === "1" ? [] : [{ source: "/assistente", destination: "/", permanent: false }]),
+    ];
   },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
-  // O projeto não usa next/image. Com o otimizador desligado, /_next/image responde 404,
+  // next/image só entrega os arquivos como estão. Com o otimizador desligado, /_next/image responde 404,
   // o que fecha falhas do Next 14 nesse endpoint que só foram corrigidas na linha 15.5.x.
   images: { unoptimized: true },
   experimental: {

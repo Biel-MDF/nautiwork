@@ -3,8 +3,17 @@ import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { tabs } from "./NavTabs";
+import { assistantEnabled } from "@/modules/assistant/config";
 
-/** No celular, as abas ficam num menu: uma barra só no topo em vez de duas. */
+// As áreas principais ficam na barra inferior (BottomNav); aqui vai o resto.
+const more = [
+  ...tabs.filter((t) => t.href === "/about"),
+  { href: "/primeiro-emprego", label: "Primeiro emprego", hint: "Guia, vagas de aprendiz e checklist para começar" },
+  { href: "/aparencia", label: "Aparência", hint: "Tema, cores e modo claro ou escuro" },
+  { href: "/support", label: "Suporte", hint: "Fale com a equipe do Nautiwork" },
+] as const;
+
+/** Menu do celular: o que não cabe na barra inferior. */
 export function MobileMenu({ loggedIn }: { loggedIn: boolean }) {
   const [open, setOpen] = useState(false);
   const path = usePathname();
@@ -34,7 +43,7 @@ export function MobileMenu({ loggedIn }: { loggedIn: boolean }) {
       {open && (
         <div ref={panel} id={id} className="absolute inset-x-0 top-full border-b border-mist/70 bg-fossa px-4 pb-4 pt-2 shadow-[0_24px_48px_rgb(0_0_0/var(--shade-a))] motion-safe:animate-menu">
           <ul className="divide-y divide-mist/60">
-            {tabs.map((t) => (
+            {more.map((t) => (
               <li key={t.href}>
                 <Link href={t.href} prefetch aria-current={isActive(t.href) ? "page" : undefined}
                   className={`flex min-h-[56px] flex-col justify-center py-2 ${isActive(t.href) ? "text-abyss" : "text-abyss/80"}`}>
@@ -45,7 +54,7 @@ export function MobileMenu({ loggedIn }: { loggedIn: boolean }) {
             ))}
           </ul>
           <div className="mt-2 grid gap-2 border-t border-mist pt-3">
-            <Link href="/assistente" className="btn-ghost w-full">Assistente com IA</Link>
+            {assistantEnabled() && <Link href="/assistente" className="btn-ghost w-full">Assistente com IA</Link>}
             <Link href="/app" className="btn-ghost w-full">Instalar o app</Link>
           </div>
           {!loggedIn && <Link href="/login" className="btn-ghost mt-2 w-full">Entrar</Link>}

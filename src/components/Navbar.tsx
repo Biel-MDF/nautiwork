@@ -9,7 +9,7 @@ import { NavAccount } from "./NavAccount";
 // páginas públicas sem dados pessoais prontas de antemão, servidas pela CDN perto de quem acessa.
 export function Navbar() {
   return (
-    <header className="sticky top-0 z-30 border-b border-mist/70 bg-fossa/80 backdrop-blur-md">
+    <header className="sticky top-0 z-30 border-b border-mist/70 bg-fossa/80 pt-[env(safe-area-inset-top)] backdrop-blur-md">
       <nav className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3" aria-label="Principal">
         <div className="flex min-w-0 items-center gap-2">
           <BackButton />

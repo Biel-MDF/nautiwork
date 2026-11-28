@@ -72,7 +72,7 @@ export function Assistant({ raised = false }: { raised?: boolean }) {
     return () => { window.removeEventListener("keydown", onKey); document.body.style.overflow = prev; };
   }, [open, close]);
 
-  const lift = raised ? "bottom-32" : overBar ? "max-lg:bottom-24 bottom-5" : "bottom-5";
+  const lift = raised ? "bottom-32" : overBar ? "bottom-[calc(5rem+env(safe-area-inset-bottom))] sm:max-lg:bottom-24 sm:bottom-5" : "bottom-[calc(5rem+env(safe-area-inset-bottom))] sm:bottom-5"; // no celular, acima da barra de abas
   // na página do assistente a conversa já está aberta em tela cheia
   if (pathname?.startsWith("/assistente")) return null;
 

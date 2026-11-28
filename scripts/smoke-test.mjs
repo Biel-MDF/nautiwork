@@ -544,10 +544,14 @@ if (!OUTBOX) {
 r = await anon.req("GET", "/manifest.webmanifest");
 check("manifesto do app traz nome, ícones e tela cheia", r.status === 200 && r.json?.short_name === "Nautiwork" && r.json?.display === "standalone" && r.json?.icons?.some((i) => i.purpose === "maskable"), `status ${r.status}`);
 r = await anon.req("GET", "/sw.js");
-check("service worker é servido", r.status === 200 && r.text.includes("nw-v1"), `status ${r.status}`);
+check("service worker é servido", r.status === 200 && r.text.includes("nw-v2") && r.text.includes("atualizar"), `status ${r.status}`);
+r = await anon.req("GET", "/splash/splash-1179x2556.png");
+check("tela de abertura do iPhone existe", r.status === 200, `status ${r.status}`);
+r = await anon.req("GET", "/jobs");
+check("barra de abas do celular aparece", r.text.includes('aria-label="Atalhos do app"'), "sem barra de abas");
 r = await anon.req("GET", "/icons/maskable-512.png");
 check("ícone do app existe", r.status === 200, `status ${r.status}`);
-for (const page of ["/app", "/assistente", "/offline"]) {
+for (const page of ["/app", "/offline"]) {
   r = await anon.req("GET", page);
   check(`página ${page} responde 200`, r.status === 200, `status ${r.status}`);
 }
@@ -557,6 +561,15 @@ for (const page of ["/app", "/assistente", "/offline"]) {
 // SMOKE_ASSISTANT_STREAM=1 aqui), testa também a conversa inteira sem gastar créditos.
 {
   const ask = (text, role = "user") => ({ messages: [{ id: "m1", role, parts: [{ type: "text", text }] }] });
+  r = await anon.req("GET", "/api/assistant");
+  if (r.status === 404) {
+    // desligado (padrão até a IA ser liberada): nada do assistente aparece
+    check("assistente desligado responde 404", true, "");
+    r = await anon.req("GET", "/assistente");
+    check("página do assistente leva ao início quando desligado", r.status === 307 || r.status === 404, `status ${r.status}`);
+    r = await anon.req("GET", "/");
+    check("botão do assistente não aparece quando desligado", !r.text.includes('aria-haspopup="dialog"'), "botão visível");
+  } else {
   r = await anon.req("GET", "/");
   check("botão do assistente aparece na página", r.text.includes('aria-haspopup="dialog"') && r.text.includes("Assistente"), "sem botão");
   const va = new Client(`10.7.${Math.floor(Math.random() * 200)}.1`);
@@ -598,6 +611,7 @@ for (const page of ["/app", "/assistente", "/offline"]) {
     let last = 0;
     for (let i = 0; i < 9; i++) last = (await va.req("POST", "/api/assistant", ask("oi"))).status;
     check("assistente limita perguntas de visitante (429)", last === 429, `último status ${last}`);
+  }
   }
 }
 

@@ -115,3 +115,16 @@ html[data-ui-density="compact"] .gap-4 { gap: 0.75rem; }
 .legal ul > li + li { margin-top: 0.5rem; }
 .legal strong { color: rgb(var(--c-abyss)); font-weight: 600; }
 .legal a { color: rgb(var(--c-tide)); text-decoration: underline; text-underline-offset: 2px; }
+
+/* ---------- jeito de app no celular ---------- */
+@layer base {
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  /* sem o flash azul ao tocar; toque responde na hora (sem a espera do zoom por duplo toque) */
+  a, button, [role="button"], label, summary, select { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  /* navegação não seleciona texto ao segurar o dedo */
+  nav, .bottom-nav, button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+}
+/* app instalado (tela cheia): sem o "elástico" que puxa a página inteira, como num app nativo */
+@media (display-mode: standalone) {
+  html, body { overscroll-behavior-y: none; }
+}

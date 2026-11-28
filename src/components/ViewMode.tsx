@@ -22,7 +22,7 @@ const eye = <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hid
 export function ViewModeBar({ mode, as }: { mode: ViewMode; as: string | null }) {
   const { go, busy, error } = useSwitchView();
   return (
-    <div role="region" aria-label="Modo de visualização" className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-3xl rounded-panel border border-[#FFCF70]/50 bg-[#1D1A0F]/95 p-3 text-sm shadow-[0_18px_50px_rgba(0,0,0,0.6)] backdrop-blur sm:inset-x-6 sm:p-4">
+    <div role="region" aria-label="Modo de visualização" className="fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-50 mx-auto max-w-3xl rounded-panel sm:bottom-3 border border-[#FFCF70]/50 bg-[#1D1A0F]/95 p-3 text-sm shadow-[0_18px_50px_rgba(0,0,0,0.6)] backdrop-blur sm:inset-x-6 sm:p-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-2.5 text-[#FFE2A3]">
           <span className="mt-0.5 shrink-0">{eye}</span>
