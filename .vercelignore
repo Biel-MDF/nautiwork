@@ -8,4 +8,4 @@ tsconfig.tsbuildinfo
 .git
 
 # app de celular: projeto separado (Expo), não faz parte do site
-mobile
+/mobile
