@@ -118,7 +118,7 @@ Como está montado:
 - **`.vercelignore`:** impede o envio do `.env` local, do `.next`, do `node_modules` e da pasta `/mobile` (o app nativo não faz parte do site).
 - **Assistente:** desligado (`NEXT_PUBLIC_ASSISTANT` não definida). Quando ligado, usa a Vercel AI Gateway com autenticação OIDC do projeto (sem chave); a Gateway só libera os modelos, inclusive os gratuitos, depois que a conta do time é verificada com cartão.
 - **App nativo:** não é publicado. Para gerar um APK de teste ou publicar nas lojas, o passo a passo (conta Expo, EAS, taxas das lojas) está em `mobile/README.md`.
-- **Ainda sem configurar:** `RESEND_API_KEY` e `EMAIL_FROM` (os e-mails não são enviados em produção) e Upstash (o limite de tentativas fica em memória por instância).
+- **Configurados:** Resend (`RESEND_API_KEY`, `EMAIL_FROM` e `SUPPORT_EMAIL`, com o remetente de teste) e Upstash Redis, pela integração da Vercel. `GET /api/health` em produção responde `"rateLimit":"redis"`.
 
 Publicação automática: o projeto na Vercel está ligado a este repositório. Cada push na `main` gera um deploy de produção; outras branches geram prévias.
 
@@ -127,7 +127,7 @@ O banco de produção não aceita conexão direta de fora da Vercel a partir de 
 Teste de fluxo contra a produção: `BASE_URL=https://nautiwork.vercel.app SEED_PASSWORD=... SEED_ADMIN_PASSWORD=... SMOKE_CLEANUP=1 npm run test:smoke`. Com `SMOKE_CLEANUP=1`, as contas criadas pelo teste são desativadas no final.
 
 ## Limitações conhecidas
-- O e-mail usa o remetente de teste do Resend (`onboarding@resend.dev`), que só entrega para o dono da conta do Resend. Para enviar a qualquer usuário é preciso verificar um domínio próprio. O Redis (Upstash) ainda não está configurado.
+- O e-mail usa o remetente de teste do Resend (`onboarding@resend.dev`), que só entrega para o dono da conta do Resend. Para enviar a qualquer usuário é preciso verificar um domínio próprio.
 - Contas criadas antes do aceite dos termos (24/11/2026) não têm `termsAcceptedAt`; não há tela pedindo o aceite a elas.
 - Os textos de Privacidade e Termos foram escritos para o projeto, mas não passaram por revisão jurídica.
 - Com o Next 15, quando a sessão é derrubada (senha trocada) e a pessoa abre uma página protegida, o redirecionamento para o login é feito por `<meta refresh>` e não por um 307, porque a página já começou a ser enviada (`loading.tsx`). Nenhum dado da página é enviado; o teste de fluxo confere isso.
@@ -142,4 +142,4 @@ Teste de fluxo contra a produção: `BASE_URL=https://nautiwork.vercel.app SEED_
 - Responsividade e acessibilidade básica verificadas de forma automatizada no Chrome (320, 360, 768 e 1280 px); não houve teste em aparelhos reais nem com leitor de tela.
 
 ## Próximas evoluções
-Configurar Resend e Upstash no deploy, liberar o assistente (verificar a Gateway ou usar um provedor gratuito), notificações no celular para o app nativo, editar perfil e currículo dentro do app, armazenamento de objetos para imagens e Next 16 quando o Auth.js v5 sair do beta.
+Verificar um domínio próprio no Resend, liberar o assistente (verificar a Gateway ou usar um provedor gratuito), notificações no celular para o app nativo, editar perfil e currículo dentro do app, armazenamento de objetos para imagens e Next 16 quando o Auth.js v5 sair do beta.
