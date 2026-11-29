@@ -112,7 +112,7 @@ export default function Job() {
                   <Text style={font.small}>{Math.round(k.ratio * 100)}%</Text>
                 </View>
                 <View style={{ height: 6, borderRadius: 3, backgroundColor: c.line, overflow: "hidden" }}>
-                  <View style={{ width: `${Math.round(k.ratio * 100)}%`, height: 6, backgroundColor: k.ratio >= 0.7 ? c.reef : c.tide }} />
+                  <View style={{ width: `${Math.round(k.ratio * 100)}%`, height: 6, backgroundColor: k.ratio >= 0.6 ? c.reef : c.tide }} />
                 </View>
                 <Text style={font.small}>{k.detail}</Text>
               </View>

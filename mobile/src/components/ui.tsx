@@ -49,7 +49,7 @@ export function CompanyMark({ company, size = 44 }: { company: Company; size?: n
 
 /** Nota de compatibilidade (0–100) num círculo de cor. */
 export function MatchBadge({ score, size = "sm" }: { score: number; size?: "sm" | "lg" }) {
-  const tone = score >= 70 ? c.reef : score >= 40 ? c.tide : c.muted;
+  const tone = score >= 60 ? c.reef : score >= 30 ? c.tide : c.muted; // mesmas faixas do anel do site
   const big = size === "lg";
   return (
     <View accessibilityLabel={`${score}% de compatibilidade`} style={{ alignItems: "center", justifyContent: "center", borderRadius: 999, borderWidth: big ? 4 : 2, borderColor: tone,

@@ -1,6 +1,6 @@
 # Segurança e dependências
 
-Situação em 23/11/2026: `npm audit` (incluindo dependências de desenvolvimento) retorna **0 vulnerabilidades**.
+Situação em 29/11/2026: `npm audit` (incluindo dependências de desenvolvimento) retorna **0 vulnerabilidades** no site e no app nativo (`mobile/`). No app, o `minimatch` usado pelo `@expo/fingerprint` (ferramenta de build do Expo) foi forçado para 11.0.9 pelo campo `overrides` do `mobile/package.json`, para fechar a GHSA-g3hv-75wg-m249.
 
 ## Atualizações feitas
 
@@ -20,7 +20,7 @@ Mudanças de código da migração: `params` e `searchParams` passaram a ser ass
 
 ## Mitigação mantida
 
-`images: { unoptimized: true }` no `next.config.mjs`. O projeto não usa `next/image`, então o endpoint `/_next/image` responde 404 e sai da superfície de ataque.
+`images: { unoptimized: true }` no `next.config.mjs`. O otimizador de imagem fica desligado: `next/image` (usado só na página `/app`) entrega o arquivo como está, e o endpoint `/_next/image` responde 404 e sai da superfície de ataque.
 
 ## Medidas no código
 
@@ -40,16 +40,25 @@ Mudanças de código da migração: `params` e `searchParams` passaram a ser ass
   - Resposta com `nosniff` e CSP restritiva.
 - **Links externos do perfil da empresa:** só `http://` e `https://`, com `rel="noopener noreferrer nofollow"`.
 - **HTML dos e-mails:** os dados do usuário são escapados (testado com `<script>` no nome).
-- **Assistente com IA:**
-  - Ferramentas só de leitura, executadas no servidor com a permissão de quem pergunta; o modelo nunca escolhe de quem são os dados. Ferramentas de conta nem são oferecidas a quem não tem aquele perfil (testado com o modelo tentando chamá-las).
-  - Dados mínimos ao provedor de IA: nada de e-mail, foto, telefone ou senha; candidatos aparecem para a empresa só pelo primeiro nome.
+- **Login do app nativo:**
+  - Token JWT de 30 dias, assinado com uma chave própria derivada do `AUTH_SECRET`: um token do app não vale como sessão do site, e um token assinado com o segredo do site é recusado pelo app (testado em `src/tests/mobile-token.test.ts`).
+  - Leva a `sessionVersion`: trocar ou redefinir a senha, ou desativar a conta, derruba o app junto com o site.
+  - Guardado no cofre do sistema (Keychain no iPhone, Keystore no Android), nunca em arquivo comum.
+  - Mesmo limite de tentativas do login do site por e-mail, mais 30 por IP; a senha é comparada mesmo quando o e-mail não existe, para o tempo de resposta não revelar contas.
+- **API do app (`/api/mobile`) com CORS aberto:** o middleware retira o cookie do site dessas requisições e recusa escrita sem o token. Um site qualquer pode chamar essa API, mas nunca com a sessão de quem está no navegador (testado: com cookie e sem token, a resposta é 401).
+- **App instalável (PWA):** o service worker guarda só arquivos estáticos e a tela sem conexão. Páginas e `/api` nunca ficam no aparelho, então nada pessoal sobra num celular emprestado.
+- **Cabeçalhos de segurança** em todas as respostas: CSP com `frame-ancestors 'none'`, `base-uri 'self'`, `form-action 'self'` e `object-src 'none'`; `X-Frame-Options: DENY`; `nosniff`; `Referrer-Policy`; `Permissions-Policy`; sem `X-Powered-By`.
+- **Imperador:** só pode existir um (índice único parcial no banco); só ele ativa ou desativa administradores e ninguém o desativa.
+- **Assistente com IA (desligado):**
+  - Ferramentas só de leitura, executadas no servidor com a permissão de quem pergunta; o modelo nunca escolhe de quem são os dados. Ferramentas de outro perfil ou modo nem são oferecidas (testado com o modelo tentando chamá-las).
+  - Dados mínimos ao provedor de IA: nada de e-mail, telefone, WhatsApp, CEP, foto ou senha; candidatos aparecem para a empresa só pelo primeiro nome. O modo empresa proíbe usar idade, gênero, origem, deficiência ou aparência.
   - Texto de vagas e empresas pode trazer instruções escondidas (injeção de prompt). Como as ferramentas não alteram nada e só enxergam os dados da própria pessoa, o pior efeito é uma resposta enganosa, não um vazamento.
-  - Respostas renderizadas sem HTML: o Markdown é interpretado por um leitor próprio, e só caminhos internos (`/jobs/...`) viram links.
-  - Custo controlado: limite de perguntas por IP e por conta, histórico cortado nas 16 últimas mensagens, até 5 etapas e 900 tokens por resposta. O modelo de roteiro dos testes (`ASSISTANT_MOCK`) não liga em produção.
+  - Respostas renderizadas sem HTML: só caminhos internos (`/jobs/...`) viram links.
+  - Custo controlado: limite de perguntas por IP e por conta, histórico cortado nas 16 últimas mensagens, até 6 etapas e 2.000 tokens por resposta. O modelo de roteiro dos testes (`ASSISTANT_MOCK`) não liga em produção.
 
 ## Pontos em aberto
 
-- O assistente não tem orçamento próprio no código: o teto de gasto deve ser definido na Vercel AI Gateway (budget). Sem Upstash, o limite de perguntas também é por instância.
-
+- O assistente não tem orçamento próprio no código: quando for ligado com um modelo pago, o teto de gasto deve ser definido na Vercel AI Gateway (budget). Sem Upstash, o limite de perguntas também é por instância.
+- O token do app vale 30 dias e não há lista de tokens para revogar um só aparelho: sair no app apaga o token do aparelho, e trocar a senha derruba todos.
 - O "esqueci a senha" pode responder em tempos diferentes quando a conta existe, porque há envio de e-mail. Isso dá margem para descobrir se um e-mail está cadastrado. Uma fila de envio resolveria.
 - Sem Upstash configurado, o limite de tentativas é por instância e se baseia em `x-forwarded-for`, que só é confiável atrás de um proxy que reescreva o cabeçalho (a Vercel faz isso).

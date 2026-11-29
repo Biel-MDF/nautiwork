@@ -13,12 +13,17 @@ export default auth((req) => {
   const role = req.auth?.user.role;
   const mode = role === "ADMIN" ? parseViewMode(req.cookies.get(VIEW_COOKIE)?.value) : null;
 
-
   // APIs: a autorização é feita em cada rota (rbac.ts). No modo de visualização o admin age com a
   // própria conta no papel escolhido, então as ações valem e ficam no perfil dele.
-  // API do app: escrita só com token. Assim o CORS aberto de /api/mobile nunca usa o cookie do site.
-  if (path.startsWith("/api/mobile/") && req.method !== "GET" && req.method !== "OPTIONS" && path !== "/api/mobile/session"
-    && !req.headers.get("authorization")) return NextResponse.json({ error: "Entre no app para continuar." }, { status: 401 });
+  // API do app (CORS aberto): só vale o token do cabeçalho. O cookie do site é retirado da
+  // requisição, então nada em /api/mobile age ou lê dados com a sessão do navegador.
+  if (path.startsWith("/api/mobile/")) {
+    if (req.method !== "GET" && req.method !== "OPTIONS" && path !== "/api/mobile/session" && !req.headers.get("authorization"))
+      return NextResponse.json({ error: "Entre no app para continuar." }, { status: 401 });
+    const headers = new Headers(req.headers);
+    headers.delete("cookie");
+    return NextResponse.next({ request: { headers } });
+  }
   if (path.startsWith("/api/")) return;
 
   const area = (Object.keys(areas) as (keyof typeof areas)[]).find((p) => path.startsWith(p));

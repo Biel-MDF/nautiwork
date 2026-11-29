@@ -22,9 +22,9 @@ npx expo start
 
 Instale o app **Expo Go** no celular e leia o QR code que aparece no terminal. Para apontar para outro servidor, troque `expo.extra.apiUrl` no `app.json`.
 
-## Publicar nas lojas (EAS)
+## Como publicaria nas lojas (EAS)
 
-Precisa de uma conta gratuita no Expo (expo.dev) e das contas de desenvolvedor das lojas, no seu nome:
+O app não está publicado. Se um dia for, o caminho é este. Precisa de uma conta gratuita no Expo (expo.dev) e das contas de desenvolvedor das lojas, no seu nome:
 
 - **Google Play:** taxa única de 25 dólares (play.google.com/console).
 - **App Store:** 99 dólares por ano (developer.apple.com). Não precisa de Mac: o EAS compila na nuvem.

@@ -2,10 +2,12 @@
 
 Site: https://nautiwork.vercel.app · Código: https://github.com/Biel-MDF/nautiwork
 
-Plataforma de empregabilidade (projeto de TCC) que conecta candidatos e empresas: perfil profissional e currículo, busca de vagas, candidatura, acompanhamento de status e gestão de recrutamento.
+Plataforma de empregabilidade (projeto de TCC) que conecta candidatos e empresas: perfil profissional e currículo, busca de vagas, candidatura, acompanhamento de status e gestão de recrutamento. Funciona no navegador, como app instalável pelo próprio site (PWA) e tem um app nativo para Android e iPhone em `mobile/` (React Native com Expo, não publicado nas lojas).
 
 ## Tecnologias
-Next.js 15.5.29 (App Router), React 19, TypeScript, Tailwind CSS 3, PostgreSQL, Prisma 5, Auth.js (next-auth 5.0.0-beta.32, credenciais + JWT), Zod 4, Vitest 5, bcryptjs, AI SDK 7 (assistente, pela Vercel AI Gateway). E-mail pelo Resend e limite de tentativas pelo Upstash Redis, ambos opcionais e chamados por HTTP, sem SDK.
+Next.js 15.5.29 (App Router), React 19, TypeScript, Tailwind CSS 3, PostgreSQL, Prisma 5, Auth.js (next-auth 5.0.0-beta.32, credenciais + JWT), Zod 4, Vitest 5, bcryptjs, jose (token do app), AI SDK 7 (assistente, pela Vercel AI Gateway), Sentry. E-mail pelo Resend e limite de tentativas pelo Upstash Redis, ambos opcionais e chamados por HTTP, sem SDK.
+
+App nativo (`mobile/`): Expo SDK 58, React Native 0.85, expo-router, expo-secure-store, expo-image, react-native-svg.
 
 ## Funcionalidades
 - Cadastro, login e logout; senhas com bcrypt; sessão JWT conferida no banco a cada requisição (conta ativa e versão de sessão).
@@ -18,17 +20,23 @@ Next.js 15.5.29 (App Router), React 19, TypeScript, Tailwind CSS 3, PostgreSQL, 
 - **Administrador:** métricas, contas (desativar/reativar), empresas (vagas, candidaturas, desativação) e moderação de vagas.
 - **Compatibilidade por regras** (`src/modules/compatibility.ts`): habilidades 50, área 20, modalidade 10, cidade 10, experiência 10; critérios sem dado são ignorados e os pesos renormalizados. Sem IA.
 - **Imagens:** foto e logotipo em PNG, JPEG ou WebP, até 1 MB, gravados no próprio PostgreSQL (tabela `UserImage`). O formato é conferido pelos bytes do arquivo, não pela extensão. Logotipo de empresa é público; foto de candidato só aparece para o próprio candidato, para administradores e para empresas que receberam candidatura dele.
-- Notificações gravadas no banco (não são em tempo real) e, para quem deixa ligado nas Configurações, também enviadas por e-mail.
+- Notificações gravadas no banco (não são em tempo real) e, para quem deixa ligado nas Configurações, também enviadas por e-mail. O sino no topo mostra as 8 mais recentes; cada aviso leva à página certa (vaga, candidatura, pedido de suporte).
 - **Menu da conta:** avatar no canto superior direito (foto ou inicial colorida) com Meu painel, Configurações de perfil, Configurações (janela com Conta, Foto, Segurança, Notificações e Privacidade), Suporte e Sair.
 - **LGPD:** páginas de Política de Privacidade (`/privacidade`) e Termos de Uso (`/termos`); aceite obrigatório no cadastro, com data e versão gravadas (`termsAcceptedAt`, `termsVersion`; versão em `src/lib/legal.ts`); em Configurações, Privacidade: baixar os próprios dados em JSON e excluir a conta (senha + palavra EXCLUIR). A exclusão apaga tudo em cascata; se for empresa, os candidatos com processo em andamento são avisados. Administrador não se exclui por ali.
 - **Monitoramento de erros (Sentry):** erros do servidor, das rotas de API e das telas vão para o Sentry quando `NEXT_PUBLIC_SENTRY_DSN` existe; sem ele o SDK fica desligado. Sem gravação de sessão e sem dados pessoais (`sendDefaultPii: false`). Um admin confere a instalação abrindo `/api/admin/sentry-test`.
-- **Modo de visualização do admin:** no painel do admin ou no menu da conta, "Ver o site como" visitante, candidato ou empresa (contas da demonstração `ana@` e `mares@`). Só leitura: o middleware recusa qualquer ação que altere dados. O cookie `nw_view` é de sessão, só vale para admin e é apagado a cada login e logout, então a visão de admin sempre volta.
+- **Modo de visualização do admin:** no painel do admin ou no menu da conta, "Ver o site como" visitante, candidato ou empresa. A visão usa a **própria conta do admin** no papel escolhido: na primeira vez é criado um perfil de candidato e um de empresa ligados a ela, que não aparecem nas listas públicas. As ações feitas na visão valem e ficam nesses perfis. O cookie `nw_view` é de sessão, só vale para admin e é apagado a cada login e logout, então a visão de admin sempre volta.
+- **Imperador:** um único administrador maior (`User.emperor`, garantido por índice único parcial no banco), com coroa dourada no menu e no painel. Só o Imperador ativa ou desativa outros administradores, e ninguém desativa o Imperador. É a conta `ga14012009@gmail.com`, definida pela migration `20261128120000_emperor`.
 - **SEO:** `sitemap.xml` e `robots.txt` gerados; título, descrição e prévia de link por vaga e por empresa; dados estruturados `JobPosting` para o Google for Jobs. Vagas e empresas da demonstração ficam com `noindex` e fora do sitemap (vaga fictícia no Google é spam).
-- **Assistente com IA:** botão "Assistente" em todas as páginas, com painel no computador e tela cheia no celular. Busca vagas com os mesmos filtros de `/jobs`, mostra os resultados como cartões, explica a compatibilidade critério a critério e o que falta no perfil, resume candidaturas (candidato) e vagas com candidaturas recebidas (empresa), e responde dúvidas sobre o site. Só consulta: não se candidata, não salva nem altera nada. As ferramentas (`src/modules/assistant/`) rodam no servidor com a permissão de quem pergunta, e cada perfil só recebe as suas. Respostas em streaming, conversa guardada só na aba do navegador (não vai para o banco), limite de perguntas por pessoa e por IP, erros de crédito ou de limite mostrados em português. Funciona também no modo de visualização do admin, por ser só leitura.
+- **Assistente com IA (desligado por enquanto):** tela `/assistente` e botão flutuante, com quatro modos: vagas e carreira, revisão de currículo, simulado de entrevista e ajuda para empresas (anúncio de vaga e resumo dos candidatos, sem usar idade, gênero, origem, deficiência ou aparência). Cada perfil só vê os modos que fazem sentido para ele. As ferramentas (`src/modules/assistant/`) são só de leitura, rodam no servidor com a permissão de quem pergunta e nunca mandam e-mail, telefone, WhatsApp ou CEP ao modelo. Fica **desligado** até a Vercel AI Gateway ser liberada na conta (verificação com cartão) ou até trocar para um provedor gratuito: com `NEXT_PUBLIC_ASSISTANT` diferente de `1`, somem o botão, os links, o atalho do app e o sitemap, e `/assistente` leva ao início.
+- **Contra vaga falsa e vaga fantasma:** salário visível na busca, denúncia de vaga suspeita (análise do admin), aviso "nenhuma empresa séria cobra para contratar", vaga pausada sozinha se a empresa não confirmar em 30 dias, aviso ao candidato depois de 14 dias sem resposta e taxa de resposta de cada empresa (`src/modules/hiring.ts`, `job-safety.ts`).
+- **Para quem está começando:** guia `/primeiro-emprego` com checklist, vagas de Jovem Aprendiz e PcD, cotas da empresa (`/company/cotas`), provas de habilidade corrigidas no servidor (`/candidate/provas`), projetos confirmados por professor por link (`/validar-projeto/:token`), estimativa de deslocamento pelo CEP, motivo da recusa com as habilidades que faltaram, "quem viu meu currículo" e acompanhamento de 30, 60 e 90 dias depois da contratação (`/checkin/:id`).
+- **Mercado (`/mercado`):** o que as vagas pedem em cada área e uma análise de perfil sem cadastro (`POST /api/match`, nada é gravado).
+- **App instalável (PWA):** manifesto, ícones, telas de abertura do iPhone e iPad, service worker (`public/sw.js`) que guarda só arquivos estáticos e mostra `/offline` sem internet (nunca guarda páginas com dados nem `/api`), aviso "Há uma versão nova" com botão Atualizar, barra de abas inferior no celular e área segura do iPhone. A página `/app` ensina a instalar. Dentro do app (site instalado ou página aberta pelo app nativo com `?origem=app`) as ofertas de "instalar o app" somem.
+- **App nativo (`mobile/`):** abas Vagas, Candidaturas, Avisos e Conta; vaga com compatibilidade critério por critério, salvar, compartilhar e candidatar-se; vagas salvas; excluir conta. Login por token guardado no cofre do aparelho. Usa a API `/api/mobile` (ver `docs/API.md`). Como rodar e como publicaria nas lojas: `mobile/README.md`.
 - **Suporte:** pedidos com categoria e conversa entre usuário e equipe, fila para o administrador com filtros por status, aviso no site e por e-mail a cada resposta, limite de 5 pedidos abertos por pessoa.
 
 ## Visual
-Tema escuro "sonar", inspirado em instrumentos de navegação. Paleta, tipografia, componentes de assinatura e verificações de acessibilidade estão em `docs/DESIGN.md`.
+Tema "sonar", inspirado em instrumentos de navegação, com sete paletas em modo escuro e claro e um tema personalizado. Paleta, tipografia, componentes de assinatura, o visual do app e as verificações de acessibilidade estão em `docs/DESIGN.md`.
 
 ## Pré-requisitos
 Node.js 22.12 ou mais recente (exigido pelo Vitest 5; o Node 20 saiu de suporte em abril de 2026), npm, PostgreSQL 14 ou mais recente.
@@ -54,24 +62,27 @@ Ao mudar o `schema.prisma`, crie uma nova migration com `npx prisma migrate dev 
 | `RESEND_API_KEY`, `EMAIL_FROM` | para enviar e-mail de verdade | Conta no Resend com domínio verificado. Sem elas, em desenvolvimento os e-mails aparecem no console do servidor; em produção não são enviados |
 | `SUPPORT_EMAIL` | para receber pedidos de suporte por e-mail | Endereço da equipe. Não aparece no site; o e-mail sai com "responder para" o usuário |
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | recomendadas em produção | Limite de tentativas compartilhado entre instâncias |
+| `NEXT_PUBLIC_ASSISTANT` | para ligar o assistente | `1` liga o assistente (botão, página e API). Sem ela o assistente fica desligado. Lida no build: depois de mudar, publique de novo |
 | `AI_GATEWAY_API_KEY` | para o assistente fora da Vercel | Chave da Vercel AI Gateway. Na Vercel não precisa: a autenticação é feita pelo token OIDC do próprio projeto |
-| `AI_GATEWAY_MODEL` | não | Modelo do assistente no formato `provedor/modelo` (padrão `anthropic/claude-haiku-5.5`, com `openai/gpt-5.6-luna` e `google/gemini-3.5-flash-lite` de reserva) |
+| `AI_GATEWAY_MODEL` | não | Modelo do assistente no formato `provedor/modelo`. Padrão: `nvidia/nemotron-3.5-lightning-free`, com `reflection/beam-free` de reserva (gratuitos, mas a Gateway exige a conta verificada). Um modelo pago, como `anthropic/claude-haiku-5.5`, precisa de créditos |
 | `ASSISTANT_MOCK` | só para testes | `1` troca a IA por um modelo de roteiro, sem rede. Ignorado em produção |
 | `TEST_DATABASE_URL` | só para testes | Banco descartável do `test:integration` |
 | `MAIL_DEV_OUTBOX` | só para testes | Grava os e-mails em um arquivo em vez de enviar |
+| `NEXT_PUBLIC_SENTRY_DSN` | para o monitoramento de erros | Sem ela o Sentry fica desligado. `SENTRY_ORG`, `SENTRY_PROJECT` e `SENTRY_AUTH_TOKEN` enviam os source maps no build |
 
 ## Testes
 | Comando | O que roda | Precisa de |
 |---|---|---|
-| `npm test` | Unitários: compatibilidade, validações, checagem de imagem, limite de tentativas, envio de e-mail | nada |
-| `npm run test:integration` | Serviços contra um PostgreSQL real: candidatura duplicada (inclusive simultânea), permissões entre empresas, status e histórico, currículo, notificações, senha, imagens, tokens de e-mail (uso único, expiração, uso simultâneo) | `TEST_DATABASE_URL` no `.env` |
-| `npm run test:smoke` | Fluxo HTTP completo contra o servidor rodando (cadastro, login, vagas, filtros, candidatura, 401/403/404/409, páginas por papel, upload, confirmação de e-mail, recuperação de senha, queda de sessão, assistente) | servidor em `localhost:3000` e seed aplicado |
+| `npm test` | 103 unitários: compatibilidade, validações, checagem de imagem, limite de tentativas, e-mail, temas (contraste), regras das vagas, provas, modos do assistente, token do app | nada |
+| `npm run test:integration` | 68 de serviços contra um PostgreSQL real: candidatura duplicada (inclusive simultânea), permissões entre empresas, status e histórico, currículo, notificações, senha, imagens, tokens de e-mail, diferenciais, Imperador, dados do assistente | `TEST_DATABASE_URL` no `.env` |
+| `npm run test:smoke` | Cerca de 200 checagens de fluxo HTTP contra o servidor rodando: cadastro, login, vagas, filtros, candidatura, 401/403/404/409, páginas por papel, upload, e-mail, queda de sessão, modo de visualização, PWA, API do app, assistente | servidor rodando e seed aplicado |
+| `cd mobile && npm run lint && npm run typecheck` | Lint do Expo e tipos do app nativo | dependências de `mobile/` instaladas |
 
-**Integração contínua:** `.github/workflows/ci.yml` roda tipos, lint, testes unitários, de integração (PostgreSQL em container) e o smoke test completo contra um build de produção, em todo push na `main` e em todo pull request. O resultado aparece na aba Actions do GitHub e como um sinal verde ou vermelho em cada commit.
+**Integração contínua:** `.github/workflows/ci.yml` roda tipos, lint, testes unitários, de integração (PostgreSQL em container) e o smoke test completo contra um build de produção. Um segundo job confere o app nativo: tipos, lint, dependências do Expo e empacotamento. Os dois rodam em todo push na `main` e em todo pull request. O resultado aparece na aba Actions do GitHub e como um sinal verde ou vermelho em cada commit.
 
 O teste de integração **apaga e recria** o banco de `TEST_DATABASE_URL`. Por segurança, ele se recusa a rodar se a URL for igual a `DATABASE_URL` ou se o nome do banco não tiver "test".
 
-Para o teste de fluxo: `npm run build && MAIL_DEV_OUTBOX=/tmp/outbox.jsonl npm start` em um terminal e `MAIL_DEV_OUTBOX=/tmp/outbox.jsonl npm run test:smoke` em outro (o mesmo arquivo nos dois). Sem `MAIL_DEV_OUTBOX`, a parte de e-mail é pulada. Use `BASE_URL` para outro endereço. Para testar a resposta do assistente sem gastar créditos, suba o servidor com `ASSISTANT_MOCK=1` e rode o teste com `SMOKE_ASSISTANT_STREAM=1`; sem essa variável o teste só confere a validação e nunca chama a IA.
+Para o teste de fluxo: `npm run build && MAIL_DEV_OUTBOX=/tmp/outbox.jsonl npm start` em um terminal e `MAIL_DEV_OUTBOX=/tmp/outbox.jsonl npm run test:smoke` em outro (o mesmo arquivo nos dois). Sem `MAIL_DEV_OUTBOX`, a parte de e-mail é pulada. Use `BASE_URL` para outro endereço. Com o assistente desligado (padrão), o teste confere que ele some do site. Para testar a resposta dele sem gastar créditos, faça o build e suba o servidor com `ASSISTANT_MOCK=1` e rode o teste com `SMOKE_ASSISTANT_STREAM=1`.
 
 ## Contas de demonstração (após o seed)
 Senha de todas: `Demo@12345`
@@ -79,18 +90,22 @@ Senha de todas: `Demo@12345`
 - `mares@demo.nautiwork.test` e `farol@demo.nautiwork.test` (empresas)
 - `ana@demo.nautiwork.test`, `bruno@demo.nautiwork.test`, `carla@demo.nautiwork.test` (candidatos)
 
+As mesmas contas entram no app nativo.
+
 Todos os dados do seed são fictícios e marcados com "[Demo]".
 
 ## Estrutura
 ```
-prisma/            schema, migrations e seed
-scripts/           teste de fluxo HTTP (smoke-test.mjs)
-src/app/           páginas e Route Handlers (api/)
+prisma/            schema (22 modelos), 10 migrations e seed
+scripts/           teste de fluxo HTTP (smoke-test.mjs) e seed no deploy
+public/            service worker, ícones, telas de abertura, capturas do app
+src/app/           páginas (49) e Route Handlers (api/, incluindo api/mobile/ do app)
 src/components/    UI e formulários (client)
-src/modules/       regras de negócio (vagas, candidaturas, currículo, conta, imagens, compatibilidade, assistente)
-src/lib/           auth, rbac, validações (Zod), db, erros
+src/modules/       regras de negócio (vagas, candidaturas, currículo, conta, imagens, compatibilidade, diferenciais, app, assistente)
+src/lib/           auth, rbac, token do app, validações (Zod), db, erros, temas
 src/tests/         testes unitários; src/tests/integration/ com os de banco
-docs/              arquitetura, endpoints e segurança
+mobile/            app nativo (Expo): src/app (telas), src/lib (API, login), src/components
+docs/              arquitetura, endpoints, segurança, visual e validação
 ```
 
 ## Deploy
@@ -100,8 +115,9 @@ Como está montado:
 - **Build:** a Vercel roda o script `vercel-build`: `prisma generate`, `prisma migrate deploy` (pela conexão direta `DATABASE_URL_UNPOOLED`), `scripts/seed-on-deploy.mjs` e `next build`. Node 22.x.
 - **Seed:** só roda com `SEED_ON_DEPLOY=1`. Foi usado uma vez, no primeiro deploy, e a variável foi removida em seguida, porque o seed apaga e recria os dados de demonstração. Em produção, as senhas das contas demo vêm de `SEED_PASSWORD` e `SEED_ADMIN_PASSWORD` (aleatórias); a senha padrão do README só vale localmente.
 - **Variáveis na Vercel:** as do Neon (criadas pela integração), `AUTH_SECRET`, `APP_URL=https://nautiwork.vercel.app`, `SEED_PASSWORD` e `SEED_ADMIN_PASSWORD`.
-- **`.vercelignore`:** impede o envio do `.env` local, do `.next` e do `node_modules`.
-- **Assistente:** usa a Vercel AI Gateway com autenticação OIDC do projeto (sem chave). A Gateway dá créditos gratuitos mensais; quando acabam, o assistente avisa que está sem créditos e o resto do site segue normal. Vale definir um orçamento (budget) na Gateway para limitar o gasto.
+- **`.vercelignore`:** impede o envio do `.env` local, do `.next`, do `node_modules` e da pasta `/mobile` (o app nativo não faz parte do site).
+- **Assistente:** desligado (`NEXT_PUBLIC_ASSISTANT` não definida). Quando ligado, usa a Vercel AI Gateway com autenticação OIDC do projeto (sem chave); a Gateway só libera os modelos, inclusive os gratuitos, depois que a conta do time é verificada com cartão.
+- **App nativo:** não é publicado. Para gerar um APK de teste ou publicar nas lojas, o passo a passo (conta Expo, EAS, taxas das lojas) está em `mobile/README.md`.
 - **Ainda sem configurar:** `RESEND_API_KEY` e `EMAIL_FROM` (os e-mails não são enviados em produção) e Upstash (o limite de tentativas fica em memória por instância).
 
 Publicação automática: o projeto na Vercel está ligado a este repositório. Cada push na `main` gera um deploy de produção; outras branches geram prévias.
@@ -120,8 +136,10 @@ Teste de fluxo contra a produção: `BASE_URL=https://nautiwork.vercel.app SEED_
 - O `next build` mostra um aviso do pacote `jose` (dependência do Auth.js) sobre `CompressionStream` no Edge Runtime. É um alerta da análise estática: o middleware funciona e foi testado em todos os redirecionamentos.
 - O `postcss` usado internamente pelo Next foi forçado para 8.5.33 (campo `overrides` do `package.json`) para fechar falhas do 8.4.31. O CSS gerado foi conferido depois da troca. Ao atualizar o Next, vale remover o override e checar se ainda é necessário.
 - Imagens no banco funcionam bem no volume de um TCC; com muitos usuários, o ideal é um armazenamento de objetos (S3, Vercel Blob), o que exige credenciais externas.
-- O assistente depende de um serviço externo de IA: pode ficar indisponível, sem créditos ou errar em respostas. As ferramentas impedem que ele invente dados, mas o texto que ele escreve sobre esses dados não é conferido automaticamente.
+- O assistente está desligado até a Vercel AI Gateway ser liberada. Quando ligado, depende de um serviço externo: pode ficar indisponível, sem créditos ou errar em respostas. As ferramentas impedem que ele invente dados, mas o texto que ele escreve sobre esses dados não é conferido automaticamente.
+- O app nativo foi testado pela versão web do Expo (Chrome simulando um celular, CPU 4 vezes mais lenta), não num aparelho real. Criar conta e editar perfil e currículo abrem o site; os avisos não chegam por notificação no celular (aparecem ao abrir o app).
+- O app instalável (PWA) não funciona sem internet além da tela de aviso: de propósito, nenhuma página com dados pessoais fica guardada no aparelho.
 - Responsividade e acessibilidade básica verificadas de forma automatizada no Chrome (320, 360, 768 e 1280 px); não houve teste em aparelhos reais nem com leitor de tela.
 
 ## Próximas evoluções
-Configurar Resend e Upstash no deploy, armazenamento de objetos para imagens, Next 16 quando o Auth.js v5 sair do beta, ações do assistente com confirmação (salvar vaga, candidatar-se) e avaliação automática da qualidade das respostas.
+Configurar Resend e Upstash no deploy, liberar o assistente (verificar a Gateway ou usar um provedor gratuito), notificações no celular para o app nativo, editar perfil e currículo dentro do app, armazenamento de objetos para imagens e Next 16 quando o Auth.js v5 sair do beta.

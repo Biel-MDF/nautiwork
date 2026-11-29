@@ -583,6 +583,8 @@ for (const page of ["/app", "/offline"]) {
     check("app salva vaga com o token", r.status === 200 && typeof was === "boolean", `status ${r.status}`);
     if (typeof was === "boolean") await app.req("POST", "/api/mobile/saved", { jobId: first.id }, auth);
   }
+  r = await cand.req("GET", "/api/mobile/me");
+  check("API do app ignora o cookie do site (sem token = 401)", r.status === 401, `status ${r.status}`);
   r = await app.req("GET", "/api/mobile/applications", undefined, auth);
   check("app lista as candidaturas", r.status === 200 && Array.isArray(r.json?.items), `status ${r.status}`);
   r = await app.req("GET", "/api/mobile/notifications", undefined, auth);

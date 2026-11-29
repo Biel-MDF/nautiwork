@@ -47,3 +47,17 @@ Painéis 16 px (`rounded-panel`), controles 10 px (`rounded-control`), etiquetas
 - Contraste WCAG calculado para todas as combinações de texto e fundo: o menor texto fica em 5,3:1 (mínimo exigido: 4,5:1); placeholders em 5,4:1; bordas de campos 3,2:1 ou mais.
 - Auditoria automática no Chrome em 320, 360, 768 e 1280 px, 29 páginas e 3 papéis: sem overflow horizontal, campos com rótulo, imagens com `alt`, botões e links com nome, um `h1` por página, alvos de toque com 40 px ou mais.
 - Foco visível em todos os controles; `color-scheme: dark` para que os controles nativos sigam o tema.
+
+## App instalável (PWA)
+- **Ícones e telas de abertura:** o símbolo da onda em azul sonar sobre fundo azul-escuro com brilho no topo. Telas de abertura geradas para 14 tamanhos de iPhone e iPad (`public/splash/`), porque o iOS não monta uma sozinho e abriria em branco.
+- **Barra de abas inferior** (`components/BottomNav.tsx`, só no celular): Início, Vagas, Empresas, Mercado e Painel (ou Entrar). A aba atual fica em sonar com fundo suave; o Painel mostra o número de avisos novos. Some quando o teclado abre.
+- **Área segura:** topo, login e barras fixas respeitam a barra de status e a barra de gestos do iPhone.
+- **Toque:** sem o destaque azul do navegador, sem a espera do zoom por duplo toque e, no app instalado, sem o "elástico" ao puxar a página.
+
+## App nativo (`mobile/`)
+Mesmas cores do tema Oceano escuro (`mobile/src/theme.ts`), o mesmo símbolo desenhado em SVG e ícones Ionicons.
+- **Abas:** Vagas, Candidaturas, Avisos (com contador em coral) e Conta.
+- **Cartão de vaga:** logotipo ou iniciais da empresa, título, local, modalidade, contrato, salário em destaque, até três habilidades e a idade da vaga. Com login, a compatibilidade num círculo (bioluz a partir de 60% e sonar entre 30% e 59%, as mesmas faixas do site) e o marcador de vaga salva.
+- **Tela da vaga:** compatibilidade critério por critério com barras, habilidades que faltam em coral, aviso contra golpes e barra fixa embaixo com salvar e candidatar-se.
+- **Candidaturas:** etapa atual em etiqueta colorida e uma barra de progresso de cinco passos.
+- **Tela de abertura e ícone adaptativo do Android** gerados a partir do mesmo símbolo (`mobile/assets/`).

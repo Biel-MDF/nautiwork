@@ -1,5 +1,39 @@
 # Validação
 
+## Rodada de 29/11/2026 (site, app instalável e app nativo)
+
+Node 22, PostgreSQL 16 local, build de produção. Todos os comandos foram rodados de fato.
+
+| Etapa | Comando | Resultado |
+|---|---|---|
+| Schema | `npx prisma validate` | válido; 22 modelos, 10 migrations |
+| Tipos | `npx tsc --noEmit` | 0 erros |
+| Lint | `npm run lint` (`--max-warnings=0`) | sem avisos |
+| Unitários | `npm test` | 103/103 |
+| Integração | `npm run test:integration` | 68/68 |
+| Build | `npm run build` | ok |
+| Fluxo HTTP | `npm run test:smoke` (assistente desligado, padrão) | 204/204, incluindo PWA, API do app e o cookie do site recusado em `/api/mobile` |
+| Otimizador de imagem | `GET /_next/image` | 404 |
+| Dependências | `npm audit` no site e em `mobile/` | 0 vulnerabilidades nos dois |
+| App nativo | `npx tsc --noEmit`, `npx expo lint`, `npx expo install --check`, `npx expo export --platform web` | sem erros; dependências na versão do SDK 58 |
+
+**App nativo em uso** (versão web do Expo no Chrome, tela de 390 × 844, CPU 4 vezes mais lenta, logado como a candidata demo):
+
+| Tela | Chamadas à API | Rolagem |
+|---|---|---|
+| Vagas | 3: a conta, a primeira página e a segunda, carregada ao rolar (o navegador soma uma pré-checagem de CORS a cada uma, que não existe no celular) | 60 quadros/s, pior quadro 33 ms |
+| Vaga | 1 além da conta | 61 quadros/s, pior quadro 17 ms |
+| Candidaturas, Avisos, Salvas | 1 além da conta | sem rolagem (lista curta) |
+| Conta | só a conta | 61 quadros/s |
+
+Nenhuma chamada repetida e nenhum erro no console, logado ou como visitante. Fluxos conferidos: busca enquanto digita (uma busca só, depois de parar de digitar), salvar na vaga e voltar (o cartão muda sem recarregar a lista), visitante nas abas que pedem login.
+
+**App instalável:** em `/app`, o botão de instalar aparece no navegador e some com `?origem=app`; o link do rodapé também some na mesma sessão. Páginas principais no celular simulado: maior conteúdo entre 0,2 e 0,55 s e nenhum deslocamento de layout (CLS 0).
+
+**Não validado nesta rodada:** app nativo e site instalado num aparelho real; resposta real do assistente (desligado, depende da Vercel AI Gateway).
+
+## Rodada de 23/11/2026 (primeira versão)
+
 Executada em 23/11/2026 com Node 22, npm 10 e PostgreSQL 16 local, a partir de um build limpo. Todos os comandos foram rodados de fato.
 
 | Etapa | Comando | Resultado |
