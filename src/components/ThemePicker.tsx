@@ -7,6 +7,7 @@ import {
   type CustomGroup, type CustomTheme, type Mode, type ModeChoice, type PaletteId, type ThemeChoice, type Tokens,
 } from "@/lib/themes";
 import { UI_OPTIONS, applyUi, readUi, type UiKey, type UiPrefs } from "@/lib/ui-prefs";
+import { useMe } from "@/lib/me";
 
 /* ---------- estado do tema neste aparelho ---------- */
 
@@ -125,7 +126,7 @@ function InterfacePicker() {
         const values = Object.entries(opt.values) as [string, string][];
         return (
           <div key={k}>
-            <p className="mb-1 text-xs text-abyss/70">{opt.label}{k === "width" && " (telas grandes)"}{k === "jobs" && " (no celular, sempre uma por vez)"}</p>
+            <p className="mb-1 text-xs text-abyss/70">{opt.label}{k === "width" && " (telas grandes)"}</p>
             <div role="radiogroup" aria-label={opt.label} className="grid gap-1 rounded-control border border-mist bg-fossa/60 p-1" style={{ gridTemplateColumns: `repeat(${values.length}, minmax(0, 1fr))` }}>
               {values.map(([v, label]) => {
                 const on = prefs[k] === v;
@@ -146,6 +147,7 @@ function InterfacePicker() {
 export function AppearancePanel({ compact = false, editorLink = true, onNavigate }: { compact?: boolean; editorLink?: boolean; onNavigate?: () => void }) {
   const { choice, update } = useTheme();
   const label = useId();
+  const palettes = !!useMe()?.user?.emperor; // paletas só para o Imperador, até segunda ordem
   if (!choice) return <div className="h-64" aria-hidden="true" />;
   const shown = resolved(choice.mode);
   const custom = sanitizeCustom(choice.custom);
@@ -153,7 +155,7 @@ export function AppearancePanel({ compact = false, editorLink = true, onNavigate
   return (
     <div className="space-y-5">
       <ModePicker choice={choice} update={update} />
-      <div>
+      {palettes && <div>
         <p id={label} className="mb-2 text-sm font-medium text-abyss/90">Paleta de cores</p>
         <div role="radiogroup" aria-labelledby={label} className={`grid gap-1.5 ${compact ? "grid-cols-1" : "grid-cols-1 sm:grid-cols-2"}`}>
           {PALETTE_IDS.map((id) => {
@@ -173,9 +175,9 @@ export function AppearancePanel({ compact = false, editorLink = true, onNavigate
             {choice.palette === "custom" && <Check />}
           </button>
         </div>
-      </div>
+      </div>}
       <InterfacePicker />
-      {editorLink && <Link href="/aparencia#meu-tema" onClick={onNavigate} className="btn-ghost w-full">Criar ou editar meu tema</Link>}
+      {palettes && editorLink && <Link href="/aparencia#meu-tema" onClick={onNavigate} className="btn-ghost w-full">Criar ou editar meu tema</Link>}
       <p className="text-xs text-abyss/60">A escolha fica salva neste aparelho e vale para todas as páginas.</p>
     </div>
   );
@@ -195,6 +197,8 @@ function cellStyle(group: CustomGroup, t: Tokens): React.CSSProperties {
 
 export function ThemeEditor() {
   const { choice, update } = useTheme();
+  const me = useMe();
+  if (me !== undefined && !me?.user?.emperor) return <p className="card text-sm text-abyss/75">As paletas de cores e o tema personalizado estão desativados por enquanto. Escolha claro, escuro ou o do sistema.</p>;
   if (!choice) return <div className="h-96" aria-hidden="true" />;
   const shown = resolved(choice.mode);
   const custom = sanitizeCustom(choice.custom);

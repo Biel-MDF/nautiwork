@@ -214,7 +214,8 @@ describe("Imperador (administrador maior)", () => {
     await expectHttp(setUserActive(a1.id, a2.id, false), 403);
     await expectHttp(setUserActive(a1.id, emperor.id, false), 403);
     await expectHttp(setUserActive(emperor.id, emperor.id, false), 400);
-    expect(await setUserActive(a1.id, cand.id, false)).toMatchObject({ active: false });
+    await expectHttp(setUserActive(a1.id, cand.id, false), 403); // admin comum não desativa ninguém
+    expect(await setUserActive(emperor.id, cand.id, false)).toMatchObject({ active: false });
     expect(await setUserActive(emperor.id, a2.id, false)).toMatchObject({ active: false });
     await expect(mk(true)).rejects.toThrow();
     await db.user.update({ where: { id: emperor.id }, data: { emperor: false } });

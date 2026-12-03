@@ -4,10 +4,15 @@
 // o formulário fica guardado só nesta aba para não se perder ao recarregar.
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
+import { SALARY_SOURCE, brl } from "@/modules/market/salaries";
 
-type Area = { id: string; name: string; score: number; matchedSkills: string[]; jobsInArea: number; bestJobScore: number | null; reason: string; demand: string; nextSkills: string[] };
+const INCOME_MIN_SCORE = 50; // igual ao de src/modules/market/match.ts
+
+type Area = { id: string; name: string; score: number; matchedSkills: string[]; jobsInArea: number; bestJobScore: number | null; reason: string; demand: string; nextSkills: string[];
+  salary: { occupation: string; cbo: string; average: number; url: string } | null };
 type Job = { id: string; title: string; company: string; demo: boolean; area: string; location: string; workMode: string; contract: string; salary: string | null; score: number; missing: string[] };
-type Result = { analyzed: number; areas: Area[]; jobs: Job[]; skillsToLearn: { name: string; jobs: number }[] };
+type Result = { analyzed: number; areas: Area[]; jobs: Job[]; skillsToLearn: { name: string; jobs: number }[];
+  income?: { average: number; jobs: number; compatible: number } | null };
 export type MatchForm = { skills: string[]; interestArea: string; workMode: string; location: string; yearsExperience: number };
 
 const EMPTY: MatchForm = { skills: [], interestArea: "", workMode: "", location: "", yearsExperience: 0 };
@@ -153,6 +158,10 @@ export function AnalysisPanel({ skillOptions, areaOptions, cityOptions, prefill 
                     <p className="font-display text-xl font-semibold leading-tight">{top.name}</p>
                     <p className="mt-1 text-sm text-abyss/80">{top.reason}</p>
                     <p className="mt-1 text-xs text-abyss/65">Demanda no mercado: <span className="font-semibold text-abyss">{top.demand}</span>{top.nextSkills.length > 0 && <> · Para crescer: {top.nextSkills.join(", ")}</>}</p>
+                    {top.salary && (
+                      <p className="mt-1 text-xs text-abyss/65">Salário médio oficial de {top.salary.occupation.toLowerCase()}: <span className="tabular font-semibold text-abyss">{brl(top.salary.average)}</span> por mês
+                        {" "}(<a href={top.salary.url} target="_blank" rel="noopener noreferrer" className="text-tide hover:underline">{SALARY_SOURCE}</a>)</p>
+                    )}
                   </div>
                 </div>
                 <div className="mt-4 flex flex-wrap gap-2">
@@ -190,6 +199,19 @@ export function AnalysisPanel({ skillOptions, areaOptions, cityOptions, prefill 
                 </ul>
               )}
             </section>
+
+            {result.income !== undefined && (
+              <section className="card" aria-labelledby={`${id}-income-title`}>
+                <h3 id={`${id}-income-title`} className="text-sm font-medium text-abyss/70">Renda média para o seu perfil</h3>
+                {result.income ? (
+                  <>
+                    <p className="tabular mt-2 font-display text-2xl font-semibold">{brl(result.income.average)}<span className="text-sm font-normal text-abyss/65"> por mês</span></p>
+                    <p className="mt-1 text-sm text-abyss/75">Média das faixas salariais de {result.income.jobs} {result.income.jobs === 1 ? "vaga" : "vagas"} com {INCOME_MIN_SCORE}% ou mais de compatibilidade que {result.income.jobs === 1 ? "informa" : "informam"} salário
+                      {result.income.compatible > result.income.jobs ? ` (de ${result.income.compatible} compatíveis)` : ""}.</p>
+                  </>
+                ) : <p className="mt-2 text-sm text-abyss/75">Nenhuma vaga com {INCOME_MIN_SCORE}% ou mais de compatibilidade informa salário agora. Acrescentar habilidades ao perfil aumenta as vagas comparadas.</p>}
+              </section>
+            )}
 
             {result.skillsToLearn.length > 0 && (
               <section className="card" aria-labelledby={`${id}-learn-title`}>

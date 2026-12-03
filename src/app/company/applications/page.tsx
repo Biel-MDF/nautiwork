@@ -7,7 +7,7 @@ import { requirePageRole } from "@/lib/rbac";
 import { Shell } from "@/components/Shell";
 import { Avatar, Empty, ScoreRing, SkillBadge, StatusBadge } from "@/components/ui";
 import { StatusSelect } from "@/components/forms";
-import { noReplyDays } from "@/modules/hiring";
+import { ResponseDeadline } from "@/components/ResponseDeadline";
 import { REJECT_REASONS } from "@/modules/courses";
 
 export const dynamic = "force-dynamic";
@@ -46,7 +46,7 @@ export default async function CompanyApplications(props: { searchParams: Promise
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-mist pt-4">
               <p className="flex flex-wrap items-center gap-2 text-sm text-abyss/70">Etapa atual <StatusBadge status={a.status} />
                 {a.status === "REJECTED" && a.rejectReason && <span className="text-xs">({REJECT_REASONS[a.rejectReason as keyof typeof REJECT_REASONS] ?? a.rejectReason})</span>}
-                {noReplyDays(a.createdAt, a.status) > 0 && <span className="chip border-coral/40 text-coral">Sem resposta há {noReplyDays(a.createdAt, a.status)} dias</span>}</p>
+                <ResponseDeadline createdAt={a.createdAt} status={a.status} side="company" /></p>
               <StatusSelect id={a.id} current={a.status} reasons={REJECT_REASONS} jobSkills={a.job.skills.map((s) => s.skill.name)}
                 missing={a.job.skills.map((s) => s.skill.name).filter((n) => !a.candidate.skills.some((c) => c.skill.name.toLowerCase() === n.toLowerCase()))} />
             </div>

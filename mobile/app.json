@@ -65,7 +65,15 @@
           "backgroundColor": "#030A1A"
         }
       ],
-      "expo-image"
+      "expo-image",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "O Nautiwork usa suas fotos para ler o currículo que você escolher.",
+          "cameraPermission": "O Nautiwork usa a câmera para fotografar o seu currículo.",
+          "microphonePermission": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

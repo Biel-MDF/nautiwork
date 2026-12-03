@@ -6,7 +6,8 @@ import { Shell } from "@/components/Shell";
 import { Empty, ScoreRing, StatusBadge } from "@/components/ui";
 import { WithdrawButton } from "@/components/forms";
 import { appStatusLabel } from "@/lib/labels";
-import { noReplyDays } from "@/modules/hiring";
+import { RESPONSE_DEADLINE_DAYS } from "@/modules/hiring";
+import { ResponseDeadline } from "@/components/ResponseDeadline";
 import { REJECT_REASONS, coursesFor } from "@/modules/courses";
 
 export const dynamic = "force-dynamic";
@@ -17,6 +18,7 @@ export default async function Applications() {
   return (
     <Shell role="CANDIDATE" title="Minhas candidaturas">
       {apps.length === 0 ? <Empty title="Nenhuma candidatura" hint="Quando você se candidatar, o andamento aparece aqui." href="/jobs" cta="Buscar vagas" /> :
+        <><p className="mb-4 text-sm text-abyss/70">Toda empresa tem até {RESPONSE_DEADLINE_DAYS} dias, a contar do envio, para dar a primeira resposta. Depois disso, a candidatura mostra o prazo vencido e você recebe um aviso.</p>
         <ul className="space-y-3">{apps.map((a) => (
           <li key={a.id} className="card">
             <div className="flex items-start justify-between gap-4">
@@ -27,7 +29,7 @@ export default async function Applications() {
               {a.compatibility !== null && <ScoreRing score={a.compatibility} />}
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-2"><StatusBadge status={a.status} />
-              {noReplyDays(a.createdAt, a.status) > 0 && <span className="chip border-coral/40 text-coral" title="A empresa ainda não mexeu nesta candidatura">Sem retorno há {noReplyDays(a.createdAt, a.status)} dias</span>}</div>
+              <ResponseDeadline createdAt={a.createdAt} status={a.status} /></div>
             {/* linha do tempo: cada mudança de etapa, da mais antiga para a mais recente */}
             <ol className="mt-5 space-y-0 text-sm" aria-label="Histórico da candidatura">{a.history.map((h, i) => {
               const last = i === a.history.length - 1;
@@ -51,7 +53,7 @@ export default async function Applications() {
                 <p className="mt-3 text-abyss/70">Depois de estudar, faça a <Link href="/candidate/provas" className="font-medium text-tide hover:underline">prova de habilidade</Link> para mostrar que aprendeu.</p>
               </section>)}
             {!["APPROVED", "REJECTED", "WITHDRAWN"].includes(a.status) && <div className="mt-5 border-t border-mist pt-4"><WithdrawButton id={a.id} /></div>}
-          </li>))}</ul>}
+          </li>))}</ul></>}
     </Shell>
   );
 }

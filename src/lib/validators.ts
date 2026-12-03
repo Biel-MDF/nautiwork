@@ -132,6 +132,8 @@ export const jobSearchSchema = z.object({
   pcd: z.literal("1").optional(),
   // até quantos minutos de deslocamento estimado (precisa do CEP do candidato)
   maxMin: z.coerce.number().int().min(15).max(180).optional(),
+  // ordem: mais novas (padrão), maior salário ou mais compatíveis (precisa de perfil de candidato)
+  sort: z.enum(["recentes", "salario", "compativeis"]).optional(),
   page: z.coerce.number().int().min(1).default(1),
 });
 

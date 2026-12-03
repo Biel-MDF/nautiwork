@@ -30,6 +30,7 @@ export const POST = handle(async (req: Request) => {
     analyzed: r.analyzed,
     areas: r.areas,
     skillsToLearn: r.skillsToLearn,
+    income: r.income,
     jobs: r.jobs.map(({ job, score, missing }) => ({
       id: job.id, title: job.title, company: job.company, demo: job.demo, area: job.area, location: job.location,
       workMode: workModeLabel[job.workMode as keyof typeof workModeLabel] ?? job.workMode,

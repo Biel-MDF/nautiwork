@@ -50,6 +50,13 @@ const nextConfig = {
   // next/image só entrega os arquivos como estão. Com o otimizador desligado, /_next/image responde 404,
   // o que fecha falhas do Next 14 nesse endpoint que só foram corrigidas na linha 15.5.x.
   images: { unoptimized: true },
+  // Leitura de currículo por foto: o OCR (tesseract.js) roda em worker do Node e lê o modelo de
+  // português e o wasm do node_modules, então fica fora do bundle e os arquivos vão junto da função.
+  serverExternalPackages: ["tesseract.js", "tesseract.js-core"],
+  outputFileTracingIncludes: {
+    "/api/profile/resume/read": ["./node_modules/@tesseract.js-data/por/4.0.0_best_int/**", "./node_modules/tesseract.js-core/**", "./node_modules/tesseract.js/**"],
+    "/api/mobile/resume/read": ["./node_modules/@tesseract.js-data/por/4.0.0_best_int/**", "./node_modules/tesseract.js-core/**", "./node_modules/tesseract.js/**"],
+  },
   experimental: {
     // Páginas visitadas há menos de 30 s (e as pré-carregadas pelo menu) abrem sem ir ao servidor.
     // Toda ação que muda dados chama router.refresh(), que descarta esse cache.

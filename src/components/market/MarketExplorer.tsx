@@ -7,8 +7,10 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { MARKET_AREAS } from "@/modules/market/areas";
 import { DemandChip } from "./DemandChip";
 import { AreaChart } from "./AreaChart";
+import { OFFICIAL_SALARY, SALARY_CHECKED, SALARY_SOURCE, brl } from "@/modules/market/salaries";
 
-export type AreaLive = { jobs: number; skills: { name: string; n: number }[] };
+/** salarySum/salaryJobs: soma do meio das faixas e quantas vagas informam salário */
+export type AreaLive = { jobs: number; skills: { name: string; n: number }[]; salarySum: number; salaryJobs: number };
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -47,6 +49,7 @@ function Explorer({ initial, live }: { initial: string; live: Record<string, Are
   const path = usePathname();
   const area = MARKET_AREAS.find((a) => a.id === id) ?? MARKET_AREAS[0];
   const here = live[area.id];
+  const official = OFFICIAL_SALARY[area.id];
   const list = useRef<HTMLDivElement>(null);
 
   // no celular a lista de áreas rola para o lado: mostra a área escolhida
@@ -98,6 +101,29 @@ function Explorer({ initial, live }: { initial: string; live: Record<string, Are
             <Row label="Habilidades técnicas"><Chips items={area.hardSkills} tone="border-tide/30" /></Row>
             <Row label="Comportamentais"><Chips items={area.softSkills} /></Row>
             <Row label="Ferramentas e certificações"><Chips items={area.tools} /></Row>
+            <Row label="Renda média">
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div>
+                  <p className="text-sm text-abyss/70">Salário médio oficial</p>
+                  {official ? (
+                    <>
+                      <p className="tabular font-display text-2xl font-semibold">{brl(official.average)}<span className="text-sm font-normal text-abyss/65"> por mês</span></p>
+                      <p className="text-sm text-abyss/75">{official.occupation} (CBO {official.cbo}){official.hours ? `, jornada média de ${official.hours}h semanais` : ""}.</p>
+                      <a href={official.url} target="_blank" rel="noopener noreferrer" className="mt-1 block text-xs leading-snug text-tide hover:underline">{SALARY_SOURCE}. Consulta em {SALARY_CHECKED}.</a>
+                    </>
+                  ) : <p className="text-abyss/70">Sem dado oficial para esta área.</p>}
+                </div>
+                <div>
+                  <p className="text-sm text-abyss/70">Média das vagas no Nautiwork</p>
+                  {here && here.salaryJobs > 0 ? (
+                    <>
+                      <p className="tabular font-display text-2xl font-semibold">{brl(here.salarySum / here.salaryJobs)}<span className="text-sm font-normal text-abyss/65"> por mês</span></p>
+                      <p className="text-sm text-abyss/75">Meio da faixa salarial de {here.salaryJobs} {here.salaryJobs === 1 ? "vaga aberta que informa" : "vagas abertas que informam"} salário.</p>
+                    </>
+                  ) : <p className="text-abyss/70">Nenhuma vaga aberta da área informa salário agora.</p>}
+                </div>
+              </div>
+            </Row>
             <Row label="Tendência">{area.trend}</Row>
             <Row label="Como começar">{area.start}</Row>
             <Row label="No Nautiwork agora">

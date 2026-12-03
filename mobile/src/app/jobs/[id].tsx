@@ -8,7 +8,7 @@ import { openSite } from "@/lib/site";
 import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { SITE_URL } from "@/lib/config";
-import { statusTone, timeAgo } from "@/lib/format";
+import { deadlineText, statusTone, timeAgo } from "@/lib/format";
 import { useFetch } from "@/lib/use-fetch";
 import { emitJobChange } from "@/lib/events";
 import type { JobDetail } from "@/lib/types";
@@ -92,6 +92,7 @@ export default function Job() {
             <View style={{ flex: 1 }}>
               <Text style={font.h3}>Você se candidatou</Text>
               <Text style={font.small}>Etapa atual: {job.application.label} · {timeAgo(job.application.updatedAt)}</Text>
+              {(() => { const d = deadlineText(job.application.deadline); return d ? <Text style={[font.small, { color: d.late ? c.coral : c.tide }]}>{d.text}</Text> : null; })()}
             </View>
           </View>
         )}

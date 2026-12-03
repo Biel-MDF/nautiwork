@@ -10,6 +10,7 @@ import { type MatchForm } from "@/components/home/MatchSimulator";
 import { InsightPanel, type Panorama } from "@/components/home/InsightPanel";
 import { marketAreaOfJobArea } from "@/modules/market/areas";
 import { contractLabel, workModeLabel } from "@/lib/labels";
+import { HomeSections } from "@/components/home/HomeSections";
 
 const faqs = [
   ["A compatibilidade mostra se eu sou bom para a vaga?", "Não. Ela compara habilidades, área, modalidade, cidade e experiência com os requisitos da vaga, por regras que você pode ver. É um guia, não um julgamento, e a decisão é sempre de uma pessoa da empresa."],
@@ -137,23 +138,26 @@ export async function HomePage({ visitor, aviso }: { visitor: boolean; aviso?: s
           </div>
         </section>
 
+        <HomeSections sections={[
+          { id: "vagas", label: "Vagas", icon: "vagas", content: <>
         {recommended.length > 0 && (
-          <section className="mx-auto max-w-6xl px-4 pt-16">
+          <div className="mb-12">
             <div className="mb-6 flex items-end justify-between gap-4">
               <div><h2 className="text-2xl font-semibold sm:text-[28px]">Recomendadas para você</h2><p className="mt-1 text-sm text-abyss/65">Ordenadas pela compatibilidade com o seu perfil.</p></div>
               <Link href="/candidate/dashboard" className="tap shrink-0 text-sm font-semibold text-tide hover:text-deep hover:underline">Ver no painel</Link>
             </div>
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">{recommended.map(({ j, score }) => <JobCard key={j.id} job={j} score={score} save={viewer.save(j.id)} commute={viewer.commute(j)} />)}</div>
-          </section>
+          </div>
         )}
 
-        <section className="mx-auto max-w-6xl px-4 pt-16">
+        <div>
           <div className="mb-6 flex items-end justify-between gap-4"><h2 className="text-2xl font-semibold sm:text-[28px]">Vagas recentes</h2><Link href="/jobs" className="tap shrink-0 text-sm font-semibold text-tide hover:text-deep hover:underline">Ver todas as vagas</Link></div>
           {recent.length === 0 ? <Empty title="Ainda não há vagas publicadas" hint="Quando uma empresa publicar, ela aparece aqui." href="/register?tipo=empresa" cta="Criar conta de empresa" />
             : <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">{recent.map((j) => <JobCard key={j.id} job={j} save={viewer.save(j.id)} score={viewer.score(j)} commute={viewer.commute(j)} />)}</div>}
-        </section>
-
-        <section className="mx-auto max-w-6xl px-4 pt-20" aria-labelledby="como-funciona">
+        </div>
+          </> },
+          { id: "analise", label: "Análise", icon: "analise", content: <>
+        <div>
           <div className="grid items-start gap-10 lg:grid-cols-[1fr_1.05fr] lg:gap-14 [&>*]:min-w-0">
             {/* fixa ao rolar: com o resultado da análise, a coluna da direita fica bem mais alta */}
             <div className="lg:sticky lg:top-24">
@@ -176,9 +180,10 @@ export async function HomePage({ visitor, aviso }: { visitor: boolean; aviso?: s
             </div>
             <InsightPanel panorama={panorama} live={live} skillOptions={skillOptions} areaOptions={areaOptions} cityOptions={cityOptions} prefill={prefill} />
           </div>
-        </section>
-
-        <section className="mx-auto max-w-6xl px-4 pt-20" aria-labelledby="diferente">
+        </div>
+          </> },
+          { id: "diferenciais", label: "Regras", icon: "diferenciais", content: <>
+        <div>
           <div className="max-w-[62ch]">
             <h2 id="diferente" className="text-2xl font-semibold sm:text-[28px]">Feito para quem ainda não tem experiência</h2>
             <p className="mt-3 leading-relaxed text-abyss/75">Regras que a maioria dos sites de vaga não tem. Valem para todas as empresas que publicam aqui.</p>
@@ -199,10 +204,11 @@ export async function HomePage({ visitor, aviso }: { visitor: boolean; aviso?: s
               </li>
             ))}
           </ul>
-        </section>
-
+        </div>
+          </> },
+          ...((areas.length > 0 || cities.length > 0) ? [{ id: "explorar", label: "Explorar", icon: "explorar" as const, content: <>
         {(areas.length > 0 || cities.length > 0) && (
-          <section className="mx-auto max-w-6xl px-4 pt-20" aria-labelledby="explorar">
+          <div>
             <div className="mb-6 flex items-end justify-between gap-4"><h2 id="explorar" className="text-2xl font-semibold sm:text-[28px]">Explorar vagas</h2><Link href="/companies" className="tap shrink-0 text-sm font-semibold text-tide hover:text-deep hover:underline">Ver empresas</Link></div>
             <div className="grid gap-8 md:grid-cols-[1.4fr_1fr]">
               <div>
@@ -218,11 +224,13 @@ export async function HomePage({ visitor, aviso }: { visitor: boolean; aviso?: s
                     <span className="font-medium">{c.location}</span><span className="tabular text-sm text-abyss/60">{plural(c._count._all, "vaga", "vagas")}</span></Link></li>))}</ul>
               </div>
             </div>
-          </section>
+          </div>
         )}
 
+          </> }] : []),
+          ...(!personal ? [{ id: "comecar", label: "Começar", icon: "comecar" as const, content: <>
         {!personal && (
-          <section className="mx-auto mt-20 max-w-6xl px-4">
+          <div>
             <div className="grid gap-px overflow-hidden rounded-panel border border-mist bg-mist md:grid-cols-2">
               <div className="bg-casco p-7 sm:p-9">
                 <h2 className="text-xl font-semibold">Para quem busca vaga</h2>
@@ -235,10 +243,12 @@ export async function HomePage({ visitor, aviso }: { visitor: boolean; aviso?: s
                 <Link href="/register?tipo=empresa" className="btn-primary mt-6">Publicar vaga</Link>
               </div>
             </div>
-          </section>
+          </div>
         )}
 
-        <section className="mx-auto max-w-6xl px-4 pb-6 pt-20" aria-labelledby="faq">
+          </> }] : []),
+          { id: "duvidas", label: "Dúvidas", icon: "duvidas", content: <>
+        <div className="pb-6">
           <h2 id="faq" className="mb-6 text-2xl font-semibold sm:text-[28px]">Perguntas frequentes</h2>
           <div className="grid items-start gap-6 lg:grid-cols-[1fr_320px]">
             <div className="divide-y divide-mist overflow-hidden rounded-panel border border-mist bg-casco">{faqs.map(([q, a]) => (
@@ -255,7 +265,9 @@ export async function HomePage({ visitor, aviso }: { visitor: boolean; aviso?: s
               <Link href={viewer.user ? "/support/new" : "/login"} className="btn-ghost mt-4 w-full">{viewer.user ? "Falar com o suporte" : "Entrar para falar com o suporte"}</Link>
             </aside>
           </div>
-        </section>
+        </div>
+          </> },
+        ]} />
       </main>
     </>
   );

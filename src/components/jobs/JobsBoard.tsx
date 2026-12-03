@@ -1,5 +1,5 @@
 "use client";
-// Lista de vagas com três formatos (lista e detalhes, grade, lista), escolhidos em
+// Lista de vagas com quatro formatos (compacta, cartões e detalhes, grade, lista), escolhidos em
 // "Interface" e guardados no navegador. No formato "lista e detalhes", em telas largas,
 // clicar numa vaga abre o detalhe ao lado em vez de trocar de página.
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -8,7 +8,7 @@ import { UI_OPTIONS, applyUi, readUi, type UiPrefs } from "@/lib/ui-prefs";
 
 function splitActive() {
   const v = document.documentElement.dataset.uiJobs;
-  return (!v || v === "split") && window.matchMedia("(min-width: 1024px)").matches;
+  return (!v || v === "split" || v === "compact") && window.matchMedia("(min-width: 1024px)").matches;
 }
 
 export function JobsBoard({ children }: { children: React.ReactNode }) {
@@ -43,6 +43,7 @@ const VIEW_ICONS: Record<UiPrefs["jobs"], React.ReactNode> = {
   split: <><rect x="3.5" y="4.5" width="7" height="15" rx="1.5" /><rect x="13.5" y="4.5" width="7" height="15" rx="1.5" /></>,
   grid: <><rect x="3.5" y="4.5" width="7" height="6.5" rx="1.5" /><rect x="13.5" y="4.5" width="7" height="6.5" rx="1.5" /><rect x="3.5" y="13" width="7" height="6.5" rx="1.5" /><rect x="13.5" y="13" width="7" height="6.5" rx="1.5" /></>,
   list: <><path d="M4 6.5h16" /><path d="M4 12h16" /><path d="M4 17.5h16" /></>,
+  compact: <><path d="M4 5.5h7M4 9.5h7M4 13.5h7M4 17.5h7" /><rect x="13.5" y="4.5" width="7" height="15" rx="1.5" /></>,
 };
 
 /** Troca o formato da lista de vagas (fica salvo para as próximas visitas). */
@@ -85,5 +86,30 @@ export function FiltersToggle({ active, children }: { active: number; children: 
       </button>
       <div id="filtros" className={`${open ? "mt-3 block" : "hidden"} md:block`}>{children}</div>
     </div>
+  );
+}
+
+const SORTS = [["recentes", "Mais novas"], ["salario", "Maior salário"], ["compativeis", "Mais compatíveis"]] as const;
+
+/** Ordem da lista. "Mais compatíveis" só aparece para candidato com perfil (a nota precisa dele). */
+export function SortSelect({ current, canRank }: { current: string; canRank: boolean }) {
+  const router = useRouter();
+  const path = usePathname();
+  const params = useSearchParams();
+  const [pending, start] = useTransition();
+  return (
+    <label className="flex items-center gap-2 text-sm text-abyss/70">
+      <span className="hidden sm:inline">Ordenar por</span>
+      <select aria-label="Ordenar vagas" value={current} disabled={pending}
+        onChange={(e) => {
+          const next = new URLSearchParams(params.toString());
+          next.delete("page"); next.delete("vaga");
+          if (e.target.value === "recentes") next.delete("sort"); else next.set("sort", e.target.value);
+          start(() => router.push(`${path}${next.size ? `?${next}` : ""}`, { scroll: false }));
+        }}
+        className="input h-10 min-h-0 w-auto py-0 pr-8 text-sm">
+        {SORTS.filter(([v]) => v !== "compativeis" || canRank).map(([v, label]) => <option key={v} value={v}>{label}</option>)}
+      </select>
+    </label>
   );
 }

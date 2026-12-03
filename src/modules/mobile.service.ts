@@ -7,6 +7,7 @@ import { appStatusLabel, contractLabel, salaryRange, seniorityLabel, workModeLab
 import { monogram, splitDemo } from "@/lib/display";
 import { computeCompatibility } from "./compatibility";
 import { searchJobs } from "./jobs.service";
+import { responseDeadline } from "./hiring";
 import { jobViewer } from "./viewer";
 
 type CardJob = Awaited<ReturnType<typeof searchJobs>>["items"][number];
@@ -29,9 +30,9 @@ function card(j: CardJob) {
 
 export async function mobileJobs(params: Record<string, string>) {
   const viewer = await jobViewer();
-  const res = await searchJobs(params, viewer.home);
+  const res = await searchJobs(params, viewer.home, viewer.user?.role === "CANDIDATE" ? viewer.score : undefined);
   return {
-    total: res.total, page: res.page, pages: res.pages,
+    total: res.total, page: res.page, pages: res.pages, sort: res.sort,
     items: res.items.map((j) => ({ ...card(j), match: viewer.score(j) ?? null, saved: viewer.save(j.id) === "saved" })),
   };
 }
@@ -42,7 +43,7 @@ export async function mobileJob(id: string) {
   if (!job || job.status !== "ACTIVE" || job.flagged) throw new HttpError(404, "Esta vaga não está mais no ar.");
 
   let match: null | { score: number; criteria: { label: string; ratio: number; detail: string }[]; missing: string[] } = null;
-  let application: null | { status: string; label: string; updatedAt: string } = null;
+  let application: null | { status: string; label: string; updatedAt: string; deadline: { due: string; state: string } } = null;
   if (viewer.user?.role === "CANDIDATE") {
     const profile = await db.candidateProfile.findUnique({ where: { userId: viewer.user.id },
       select: { id: true, interestArea: true, workMode: true, location: true, yearsExperience: true, skills: { select: { skill: { select: { name: true } } } } } });
@@ -53,8 +54,8 @@ export async function mobileJob(id: string) {
           { skills: job.skills.map((s) => s.skill.name), area: job.area, workMode: job.workMode, location: job.location, minYears: job.minYears });
         match = { score: c.score, criteria: c.criteria.map(({ label, ratio, detail }) => ({ label, ratio, detail })), missing: c.missingSkills };
       }
-      const app = await db.jobApplication.findUnique({ where: { jobId_candidateId: { jobId: job.id, candidateId: profile.id } }, select: { status: true, updatedAt: true } });
-      if (app) application = { status: app.status, label: appStatusLabel[app.status], updatedAt: app.updatedAt.toISOString() };
+      const app = await db.jobApplication.findUnique({ where: { jobId_candidateId: { jobId: job.id, candidateId: profile.id } }, select: { status: true, updatedAt: true, createdAt: true } });
+      if (app) { const d = responseDeadline(app.createdAt, app.status); application = { status: app.status, label: appStatusLabel[app.status], updatedAt: app.updatedAt.toISOString(), deadline: { due: d.due.toISOString(), state: d.state } }; }
     }
   }
   return {
@@ -72,6 +73,7 @@ export async function mobileApplications(userId: string) {
       job: { select: { id: true, title: true, location: true, company: jobCardCompany } } } });
   return { items: apps.map((a) => ({
     id: a.id, status: a.status, label: appStatusLabel[a.status], match: a.compatibility, createdAt: a.createdAt.toISOString(), updatedAt: a.updatedAt.toISOString(),
+    deadline: (({ due, state }) => ({ due: due.toISOString(), state }))(responseDeadline(a.createdAt, a.status)),
     job: { id: a.job.id, title: a.job.title, location: a.job.location, company: companyOf(a.job.company) },
   })) };
 }

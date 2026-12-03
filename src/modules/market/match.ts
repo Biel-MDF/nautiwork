@@ -3,6 +3,10 @@
 // Função pura: recebe as vagas prontas, não acessa o banco.
 import { computeCompatibility, type CandidateInput } from "../compatibility";
 import { MARKET_AREAS, marketAreaOfJobArea, normText, type MarketArea } from "./areas";
+import { OFFICIAL_SALARY, averageSalary, type OfficialSalary, type SalaryAverage } from "./salaries";
+
+/** A partir desta nota a vaga conta como compatível na renda média da análise. */
+export const INCOME_MIN_SCORE = 50;
 
 export type MatchJob = {
   id: string; title: string; company: string; demo: boolean; area: string; location: string;
@@ -13,6 +17,8 @@ export type MatchJob = {
 export type AreaResult = {
   id: string; name: string; score: number; matchedSkills: string[]; jobsInArea: number;
   bestJobScore: number | null; reason: string; demand: MarketArea["demand"]; nextSkills: string[];
+  /** salário médio oficial de uma ocupação típica da área (Novo CAGED) */
+  salary: OfficialSalary | null;
 };
 
 export type MatchResult = {
@@ -20,6 +26,8 @@ export type MatchResult = {
   jobs: { job: MatchJob; score: number; missing: string[] }[];
   areas: AreaResult[];
   skillsToLearn: { name: string; jobs: number }[];
+  /** renda média das vagas compatíveis (nota >= INCOME_MIN_SCORE) que informam salário */
+  income: (SalaryAverage & { compatible: number }) | null;
 };
 
 /** A habilidade da pessoa conversa com a palavra-chave da área? ("React Native" ~ "react") */
@@ -61,7 +69,7 @@ export function analyzeProfile(input: CandidateInput, jobs: MatchJob[], limit = 
     if (best !== null) parts.push(scores.length === 1 ? `A vaga aberta da área tem ${Math.round(scores[0])}% de compatibilidade com você.`
       : `A mais próxima das ${scores.length} vagas abertas da área tem ${Math.round(scores[0])}% de compatibilidade com você.`);
     const reason = parts.length ? parts.join(" ") : "Poucas habilidades do seu perfil aparecem nessa área por enquanto.";
-    return { id: a.id, name: a.name, score, matchedSkills, jobsInArea: scores.length, bestJobScore: best === null ? null : Math.round(scores[0]), reason, demand: a.demand, nextSkills };
+    return { id: a.id, name: a.name, score, matchedSkills, jobsInArea: scores.length, bestJobScore: best === null ? null : Math.round(scores[0]), reason, demand: a.demand, nextSkills, salary: OFFICIAL_SALARY[a.id] ?? null };
   }).sort((x, y) => y.score - x.score || y.jobsInArea - x.jobsInArea);
 
   // o que mais destravaria vagas: habilidades que faltam nas vagas mais próximas
@@ -75,5 +83,10 @@ export function analyzeProfile(input: CandidateInput, jobs: MatchJob[], limit = 
   }
   const skillsToLearn = [...counts.values()].sort((a, b) => b.jobs - a.jobs || a.name.localeCompare(b.name)).slice(0, 6);
 
-  return { analyzed: jobs.length, jobs: scored.slice(0, limit), areas: areas.slice(0, 3), skillsToLearn };
+  // renda média de quem tem esse perfil: vagas compatíveis que informam salário
+  const compatible = scored.filter((x) => x.score >= INCOME_MIN_SCORE);
+  const avg = averageSalary(compatible.map((x) => x.job));
+  const income = avg ? { ...avg, compatible: compatible.length } : null;
+
+  return { analyzed: jobs.length, jobs: scored.slice(0, limit), areas: areas.slice(0, 3), skillsToLearn, income };
 }

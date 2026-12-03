@@ -2,7 +2,7 @@ import { FlatList, Pressable, RefreshControl, Text, View } from "react-native";
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useAuth } from "@/lib/auth";
-import { statusTone, timeAgo } from "@/lib/format";
+import { deadlineText, statusTone, timeAgo } from "@/lib/format";
 import { useFetch, useRefreshOnFocus } from "@/lib/use-fetch";
 import type { Application } from "@/lib/types";
 import { SignInPrompt } from "@/components/SignInPrompt";
@@ -28,6 +28,7 @@ export default function Applications() {
       data={data?.items ?? []}
       keyExtractor={(a) => a.id}
       contentContainerStyle={{ padding: 16, gap: 12, flexGrow: 1 }}
+      ListHeaderComponent={data?.items.length ? <Text style={font.small}>A empresa tem até 14 dias, a contar do envio, para dar a primeira resposta.</Text> : undefined}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={reload} tintColor={c.tide} colors={[c.tide]} />}
       ListEmptyComponent={<Empty icon="paper-plane-outline" title="Nenhuma candidatura ainda" text="Quando você se candidatar a uma vaga, ela aparece aqui com cada etapa."
         action={<Button title="Ver vagas" variant="ghost" onPress={() => router.navigate("/")} style={{ marginTop: 10 }} />} />}
@@ -48,6 +49,7 @@ export default function Applications() {
                 <Tag label={item.label} tone={c[tone] ? tone : "muted"} />
                 <Text style={font.small}>atualizada {timeAgo(item.updatedAt)}</Text>
               </View>
+              {(() => { const d = deadlineText(item.deadline); return d ? <Text style={[font.small, { color: d.late ? c.coral : c.tide }]}>{d.text}</Text> : null; })()}
               {step >= 0 && (
                 <View style={{ flexDirection: "row", gap: 4 }} accessibilityLabel={`Etapa ${step + 1} de ${STEPS.length}`}>
                   {STEPS.map((k, i) => <View key={k} style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: i <= step ? c[tone] : c.line }} />)}

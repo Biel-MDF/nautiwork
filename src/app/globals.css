@@ -91,23 +91,31 @@ html[data-ui-density="compact"] main .mt-14 { margin-top: 2.25rem; }
 html[data-ui-density="compact"] main.py-10, html[data-ui-density="compact"] main .py-10 { padding-top: 1.5rem; padding-bottom: 1.5rem; }
 html[data-ui-density="compact"] .gap-4 { gap: 0.75rem; }
 
-/* Lista de vagas: lista e detalhes lado a lado, grade ou lista (html[data-ui-jobs]) */
+/* Lista de vagas (html[data-ui-jobs]): compacta (padrão, uma linha por vaga), cartões com detalhe
+   ao lado, grade ou lista. Cada vaga vem nos dois formatos; o CSS mostra só o escolhido. */
 .jobs-list { display: grid; gap: 0.875rem; }
 .jobs-detail { display: none; }
-@media (min-width: 640px) {
+.jobs-list .job-row { display: none; }
+html:not([data-ui-jobs]) .jobs-list, html[data-ui-jobs="compact"] .jobs-list { gap: 0.5rem; }
+html:not([data-ui-jobs]) .jobs-list .job-row, html[data-ui-jobs="compact"] .jobs-list .job-row { display: grid; }
+html:not([data-ui-jobs]) .jobs-list .job-card, html[data-ui-jobs="compact"] .jobs-list .job-card { display: none; }
+@media (min-width: 768px) {
   html[data-ui-jobs="grid"] .jobs-list { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
 }
+/* compacta e cartões: detalhe da vaga ao lado em telas largas */
 @media (min-width: 1024px) {
   html:not([data-ui-jobs="grid"]):not([data-ui-jobs="list"]) .jobs-board { display: grid; grid-template-columns: minmax(340px, 420px) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+  html:not([data-ui-jobs]):not([data-ui-jobs="grid"]):not([data-ui-jobs="list"]) .jobs-board,
+  html[data-ui-jobs="compact"]:not([data-ui-jobs="grid"]):not([data-ui-jobs="list"]) .jobs-board { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
   html:not([data-ui-jobs="grid"]):not([data-ui-jobs="list"]) .jobs-detail { display: block; align-self: stretch; }
   html:not([data-ui-jobs="grid"]):not([data-ui-jobs="list"]) .jobs-list [data-selected="true"] > article { border-color: rgb(var(--c-tide)); box-shadow: 0 0 0 1px rgb(var(--c-tide)); }
 }
 /* Lista: uma vaga por linha, com as informações espalhadas na largura */
 @media (min-width: 768px) {
-  html[data-ui-jobs="list"] .jobs-list article { flex-direction: row; flex-wrap: wrap; align-items: center; column-gap: 1.75rem; row-gap: 0.5rem; padding-top: 0.9rem; padding-bottom: 0.9rem; }
-  html[data-ui-jobs="list"] .jobs-list article > * { margin-top: 0; padding-top: 0; }
-  html[data-ui-jobs="list"] .jobs-list article > :first-child { flex: 1 1 300px; }
-  html[data-ui-jobs="list"] .jobs-list article > :last-child { margin-left: auto; }
+  html[data-ui-jobs="list"] .jobs-list article.job-card { flex-direction: row; flex-wrap: wrap; align-items: center; column-gap: 1.75rem; row-gap: 0.5rem; padding-top: 0.9rem; padding-bottom: 0.9rem; }
+  html[data-ui-jobs="list"] .jobs-list article.job-card > * { margin-top: 0; padding-top: 0; }
+  html[data-ui-jobs="list"] .jobs-list article.job-card > :first-child { flex: 1 1 300px; }
+  html[data-ui-jobs="list"] .jobs-list article.job-card > :last-child { margin-left: auto; }
 }
 
 /* Texto das páginas legais */

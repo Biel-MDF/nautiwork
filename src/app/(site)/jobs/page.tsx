@@ -1,14 +1,14 @@
 import Form from "next/form";
 import Link from "next/link";
 import { Suspense } from "react";
-import { Empty, JobCard } from "@/components/ui";
+import { Empty, JobCard, JobRow } from "@/components/ui";
 import { jobsPublic } from "@/modules/public-data";
 import { searchJobs } from "@/modules/jobs.service";
 import { jobViewer } from "@/modules/viewer";
 import { PageHeader } from "@/components/PageHeader";
 import { MARKET_AREAS } from "@/modules/market/areas";
 import { JobDetailPanel, loadJobDetail } from "@/components/jobs/JobDetail";
-import { FiltersToggle, JobsBoard, ViewSwitcher } from "@/components/jobs/JobsBoard";
+import { FiltersToggle, JobsBoard, SortSelect, ViewSwitcher } from "@/components/jobs/JobsBoard";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Vagas — Nautiwork", description: "Vagas por cargo, cidade, modalidade, contratação, nível e salário. Veja o quanto cada uma combina com o seu perfil.", alternates: { canonical: "/jobs" } };
@@ -21,8 +21,10 @@ export default async function Jobs(props: { searchParams: Promise<Record<string,
   const clean = Object.fromEntries(Object.entries(rest).filter(([, v]) => v));
   const [pub, viewer] = await Promise.all([jobsPublic(clean), jobViewer()]);
   const { total, remote, internships, hiring, noExp } = pub;
-  // o filtro de deslocamento depende da casa de quem busca: não pode vir do cache público
-  const parsed = clean.maxMin && viewer.home ? await searchJobs(clean, viewer.home).catch(() => null) : pub.parsed;
+  // deslocamento e "mais compatíveis" dependem de quem busca: não podem vir do cache público
+  const canRank = viewer.user?.role === "CANDIDATE" && viewer.score({ id: "", area: "", workMode: "", location: "", minYears: 0, skills: [] }) !== undefined;
+  const personal = (clean.maxMin && viewer.home) || (clean.sort === "compativeis" && canRank);
+  const parsed = personal ? await searchJobs(clean, viewer.home, canRank ? viewer.score : undefined).catch(() => null) : pub.parsed;
   const qs = (page: number) => new URLSearchParams({ ...clean, page: String(page) }).toString();
   const active = FILTER_KEYS.filter((k) => clean[k]).length;
 
@@ -48,6 +50,7 @@ export default async function Jobs(props: { searchParams: Promise<Record<string,
       <main className="mx-auto max-w-6xl px-4 py-6 md:py-8">
         <FiltersToggle active={active}>
           <Form action="/jobs" scroll={false} className="card" role="search" aria-label="Filtros">
+            {clean.sort && <input type="hidden" name="sort" value={clean.sort} />}
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[2fr_1.2fr_1fr_1fr_auto] lg:items-end">
               <div><label className="label" htmlFor="q">Palavra-chave</label><input id="q" name="q" defaultValue={clean.q} className="input" placeholder="Cargo, empresa, habilidade" /></div>
               <div><label className="label" htmlFor="location">Cidade</label><input id="location" name="location" defaultValue={clean.location} className="input" /></div>
@@ -85,13 +88,14 @@ export default async function Jobs(props: { searchParams: Promise<Record<string,
               <div className="mb-4 flex items-center justify-between gap-3">
                 <p className="text-sm text-abyss/70">{parsed.total} {parsed.total === 1 ? "vaga encontrada" : "vagas encontradas"}
                   {active > 0 && <> · <Link href="/jobs" className="text-tide hover:underline">limpar filtros</Link></>}</p>
-                <ViewSwitcher />
+                <div className="flex items-center gap-2"><SortSelect current={parsed.sort} canRank={canRank} /><ViewSwitcher /></div>
               </div>
               {items.length === 0 ? <Empty title="Nenhuma vaga com esses filtros" hint="Tente remover algum filtro ou buscar por outra palavra." href="/jobs" cta="Limpar filtros" /> : (
                 <Suspense>
                   <JobsBoard>
                     <div className="jobs-list">
                       {items.map((j) => <div key={j.id} data-job={j.id} data-selected={j.id === selectedId}>
+                        <JobRow job={j} save={viewer.save(j.id)} score={viewer.score(j)} />
                         <JobCard job={j} save={viewer.save(j.id)} score={viewer.score(j)} commute={viewer.commute(j)} /></div>)}
                     </div>
                     <aside className="jobs-detail" aria-label="Vaga selecionada">

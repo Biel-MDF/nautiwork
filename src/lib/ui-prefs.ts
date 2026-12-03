@@ -7,7 +7,7 @@ export const UI_STORAGE_KEY = "nw-ui";
 export const UI_OPTIONS = {
   width: { label: "Largura do conteúdo", values: { normal: "Padrão", wide: "Ampla" }, default: "normal" },
   density: { label: "Espaçamento", values: { comfortable: "Confortável", compact: "Compacto" }, default: "comfortable" },
-  jobs: { label: "Lista de vagas", values: { split: "Lista e detalhes", grid: "Grade", list: "Lista" }, default: "split" },
+  jobs: { label: "Lista de vagas", values: { compact: "Compacta", split: "Cartões e detalhes", grid: "Grade", list: "Lista" }, default: "compact" },
 } as const;
 
 export type UiKey = keyof typeof UI_OPTIONS;

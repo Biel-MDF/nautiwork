@@ -4,8 +4,8 @@ import { invalidatePublic } from "@/lib/cache";
 
 /**
  * Ativar ou desativar uma conta pelo painel do admin. Hierarquia:
- * - o Imperador (administrador maior) não pode ser desativado por ninguém;
- * - só o Imperador desativa ou reativa outros administradores;
+ * - só o Imperador (administrador maior) desativa ou reativa contas, de qualquer tipo;
+ * - o Imperador não pode ser desativado por ninguém;
  * - ninguém desativa a própria conta por aqui.
  */
 export async function setUserActive(actorId: string, targetId: string, active: boolean) {
@@ -16,7 +16,7 @@ export async function setUserActive(actorId: string, targetId: string, active: b
   ]);
   if (!target) throw new HttpError(404, "Conta não encontrada.");
   if (target.emperor) throw new HttpError(403, "O Imperador não pode ser desativado.");
-  if (target.role === "ADMIN" && !actor?.emperor) throw new HttpError(403, "Só o Imperador pode desativar ou reativar administradores.");
+  if (!actor?.emperor) throw new HttpError(403, "Só o Imperador pode desativar ou reativar contas.");
   const user = await db.user.update({ where: { id: targetId }, data: { active }, select: { id: true, active: true } });
   invalidatePublic();
   return user;

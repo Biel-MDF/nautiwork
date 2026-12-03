@@ -46,6 +46,17 @@ export function computeResponse(samples: ResponseSample[], now = new Date()): Re
   return { decided: decidedList.length, responded, rate, medianDays, badge: rate >= 80 && medianDays !== null && medianDays <= 7 };
 }
 
+/** Prazo padrão de resposta: toda candidatura deve receber a primeira resposta da empresa em 14 dias. */
+export const RESPONSE_DEADLINE_DAYS = NO_REPLY_DAYS;
+
+export type Deadline = { due: Date; state: "pending" | "late" | "answered" };
+/** Data prevista de resposta de uma candidatura. "answered" = a empresa já mexeu (saiu de Enviada). */
+export function responseDeadline(createdAt: Date, status: string, now = new Date()): Deadline {
+  const due = new Date(createdAt.getTime() + RESPONSE_DEADLINE_DAYS * DAY);
+  if (status !== "SUBMITTED") return { due, state: "answered" };
+  return { due, state: now.getTime() > due.getTime() ? "late" : "pending" };
+}
+
 export function noReplyDays(createdAt: Date, status: string, now = new Date()) {
   if (status !== "SUBMITTED") return 0;
   const d = Math.floor((now.getTime() - createdAt.getTime()) / DAY);

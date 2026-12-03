@@ -242,6 +242,15 @@ r = await anon.req("POST", "/api/match", { skills: [], interestArea: "" });
 check("análise sem habilidades nem área retorna 400", r.status === 400, `status ${r.status}`);
 r = await anon.req("POST", "/api/match", { skills: ["React", "TypeScript"], interestArea: "", workMode: "REMOTE", location: "", yearsExperience: 1 });
 check("análise de perfil responde com áreas e vagas", r.status === 200 && Array.isArray(r.json?.areas) && r.json.areas.length > 0 && Array.isArray(r.json?.jobs), `status ${r.status}`);
+check("análise traz a renda média e o salário oficial da área", r.json && "income" in r.json && typeof r.json.areas?.[0]?.salary?.average === "number");
+r = await anon.req("GET", "/mercado?area=ti");
+check("mercado mostra a renda média de cada área", r.status === 200 && r.text?.includes("Salário médio oficial"));
+r = await anon.req("POST", "/api/profile/resume/read", {});
+check("leitura de currículo exige login", r.status === 401 || r.status === 403, `status ${r.status}`);
+r = await anon.req("POST", "/api/profile/resume/apply", { skills: ["X"] });
+check("gravar a leitura do currículo exige login", r.status === 401 || r.status === 403, `status ${r.status}`);
+r = await cand.req("POST", "/api/profile/resume/apply", { linkedinUrl: "https://evil.example/x" });
+check("leitura do currículo recusa LinkedIn inválido", r.status === 400, `status ${r.status}`);
 r = await anon.req("GET", "/jobs?mercado=ti");
 check("filtro por área de mercado em /jobs responde 200", r.status === 200, `status ${r.status}`);
 

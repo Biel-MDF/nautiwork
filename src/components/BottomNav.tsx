@@ -42,7 +42,7 @@ export function BottomNav() {
     { href: "/companies", label: "Empresas", icon: I.companies, on: path.startsWith("/companies") },
     { href: "/mercado", label: "Mercado", icon: I.market, on: path.startsWith("/mercado") },
     user
-      ? { href: panel[user.role], label: "Painel", icon: I.panel, on: /^\/(candidate|company|admin)(\/|$)/.test(path), badge: unread }
+      ? { href: panel[user.role], label: user.emperor ? "Imperador" : "Painel", icon: I.panel, on: /^\/(candidate|company|admin)(\/|$)/.test(path), badge: unread }
       : { href: "/login", label: "Entrar", icon: I.login, on: path.startsWith("/login") || path.startsWith("/register") },
   ];
 

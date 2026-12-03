@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { jobSalaryPoint } from "./market/salaries";
 import { cachedPublic } from "@/lib/cache";
 import { jobCardCompany } from "@/lib/queries";
 import { searchJobs } from "./jobs.service";
@@ -69,16 +70,18 @@ export const matchPool = cachedPublic(async () => {
   });
 }, "match-pool");
 
-/** Por área de vaga: quantas vagas abertas e as habilidades mais pedidas (para /mercado). */
+/** Por área de vaga: quantas vagas abertas, as habilidades mais pedidas e a soma das faixas salariais (para /mercado). */
 export const areaStats = cachedPublic(async () => {
   const pool = await matchPool();
-  const map = new Map<string, { count: number; skills: Map<string, number> }>();
+  const map = new Map<string, { count: number; skills: Map<string, number>; salarySum: number; salaryJobs: number }>();
   for (const j of pool) {
-    const cur = map.get(j.area) ?? { count: 0, skills: new Map<string, number>() };
+    const cur = map.get(j.area) ?? { count: 0, skills: new Map<string, number>(), salarySum: 0, salaryJobs: 0 };
     cur.count++;
+    const pay = jobSalaryPoint(j.salaryMin, j.salaryMax);
+    if (pay) { cur.salarySum += pay; cur.salaryJobs++; }
     for (const s of j.skills) cur.skills.set(s, (cur.skills.get(s) ?? 0) + 1);
     map.set(j.area, cur);
   }
-  return [...map.entries()].map(([area, v]) => ({ area, count: v.count,
+  return [...map.entries()].map(([area, v]) => ({ area, count: v.count, salarySum: v.salarySum, salaryJobs: v.salaryJobs,
     topSkills: [...v.skills.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 6).map(([name, n]) => ({ name, n })) }));
 }, "area-stats");

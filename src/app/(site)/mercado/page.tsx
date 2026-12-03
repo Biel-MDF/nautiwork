@@ -5,6 +5,7 @@ import { MarketExplorer, type AreaLive } from "@/components/market/MarketExplore
 import { MARKET_AREAS, MARKET_TRENDS, MARKET_UPDATED, marketAreaOfJobArea } from "@/modules/market/areas";
 import { areaStats } from "@/modules/public-data";
 import { DemandChip } from "@/components/market/DemandChip";
+import { OFFICIAL_SALARY, SALARY_CHECKED, SALARY_SOURCE, brl } from "@/modules/market/salaries";
 
 // Estática, refeita no máximo a cada minuto (as contagens de vagas mudam; o resto é editorial).
 // Servida pela CDN perto de quem acessa, sem esperar o servidor nem o banco.
@@ -24,8 +25,10 @@ export default async function Mercado() {
   for (const s of stats) {
     const m = marketAreaOfJobArea(s.area);
     if (!m) continue;
-    const cur = live[m.id] ?? { jobs: 0, skills: [] };
+    const cur = live[m.id] ?? { jobs: 0, skills: [], salarySum: 0, salaryJobs: 0 };
     cur.jobs += s.count;
+    cur.salarySum += s.salarySum;
+    cur.salaryJobs += s.salaryJobs;
     for (const k of s.topSkills) {
       const found = cur.skills.find((x) => x.name === k.name);
       if (found) found.n += k.n; else cur.skills.push({ ...k });
@@ -62,7 +65,8 @@ export default async function Mercado() {
             <table className="w-full border-collapse text-left text-sm">
               <thead className="hidden bg-casco text-xs text-abyss/70 md:table-header-group">
                 <tr><th scope="col" className="px-4 py-3 font-medium">Área</th><th scope="col" className="px-4 py-3 font-medium">Demanda</th>
-                  <th scope="col" className="px-4 py-3 font-medium">Habilidades em alta</th><th scope="col" className="px-4 py-3 text-right font-medium">Vagas aqui</th></tr>
+                  <th scope="col" className="px-4 py-3 font-medium">Habilidades em alta</th><th scope="col" className="px-4 py-3 text-right font-medium">Salário médio oficial</th>
+                  <th scope="col" className="px-4 py-3 text-right font-medium">Média das vagas aqui</th><th scope="col" className="px-4 py-3 text-right font-medium">Vagas aqui</th></tr>
               </thead>
               <tbody className="divide-y divide-mist">
                 {MARKET_AREAS.map((a) => (
@@ -70,6 +74,12 @@ export default async function Mercado() {
                     <th scope="row" className="font-semibold md:px-4 md:py-3"><Link href={`/mercado?area=${a.id}#area`} className="tap hover:text-tide hover:underline">{a.name}</Link></th>
                     <td className="text-right md:px-4 md:py-3 md:text-left"><DemandChip value={a.demand} /></td>
                     <td className="col-span-2 text-abyss/80 md:px-4 md:py-3">{a.hardSkills.slice(0, 3).join(" · ")}</td>
+                    <td className="tabular col-span-2 text-abyss/80 md:px-4 md:py-3 md:text-right">
+                      <span className="md:hidden">Salário médio oficial: </span>{OFFICIAL_SALARY[a.id] ? brl(OFFICIAL_SALARY[a.id].average) : "sem dado"}
+                    </td>
+                    <td className="tabular col-span-2 text-abyss/80 md:px-4 md:py-3 md:text-right">
+                      <span className="md:hidden">Média das vagas aqui: </span>{(live[a.id]?.salaryJobs ?? 0) > 0 ? brl(live[a.id].salarySum / live[a.id].salaryJobs) : "sem dado"}
+                    </td>
                     <td className="tabular col-span-2 text-abyss/70 md:px-4 md:py-3 md:text-right">
                       {(live[a.id]?.jobs ?? 0) > 0 ? <Link href={`/jobs?mercado=${a.id}`} className="tap font-semibold text-tide hover:underline">{live[a.id].jobs} {live[a.id].jobs === 1 ? "vaga" : "vagas"}</Link> : <span className="whitespace-nowrap">nenhuma ainda</span>}
                     </td>
@@ -79,6 +89,7 @@ export default async function Mercado() {
             </table>
           </div>
           <p className="mt-4 max-w-[80ch] text-sm leading-relaxed text-abyss/65">Conteúdo reunido de relatórios e reportagens publicados em 2026 (LinkedIn, Robert Half, CNI, Confea, Figma e outros, com links em cada área). Atualizado em {MARKET_UPDATED}. Serve para orientar estudo e carreira, não é previsão. As vagas contadas são as abertas no Nautiwork agora.</p>
+          <p className="mt-2 max-w-[80ch] text-sm leading-relaxed text-abyss/65">Salário médio oficial: média de admissão de uma ocupação típica de cada área ({SALARY_SOURCE}, consulta em {SALARY_CHECKED}). É salário base, sem adicionais, e varia com cidade, porte da empresa e experiência. Média das vagas aqui: meio da faixa salarial das vagas abertas no Nautiwork que informam salário.</p>
         </section>
       </main>
     </>

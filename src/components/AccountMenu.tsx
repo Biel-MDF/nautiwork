@@ -1,4 +1,5 @@
 "use client";
+import { panelLabel } from "@/lib/me";
 import { Crown, EmperorBadge } from "./Crown";
 import { AppearancePanel } from "./ThemePicker";
 import { useEffect, useId, useRef, useState } from "react";
@@ -84,7 +85,7 @@ export function AccountMenu({ user, signOutAction }: { user: MenuUser; signOutAc
             </div>
           </div>
           <div className="my-1 h-px bg-mist" />
-          <Link role="menuitem" href={home[user.role]} className={item} onClick={() => setOpen(false)}><Icon d={icons.painel} />Meu painel</Link>
+          <Link role="menuitem" href={home[user.role]} className={item} onClick={() => setOpen(false)}><Icon d={icons.painel} />{panelLabel(user)}</Link>
           {/* Perfil = o que os outros veem (currículo ou página da empresa). Admin não tem perfil público. */}
           {profile && (
             <Link role="menuitem" href={profile} className={`${item} py-2`} onClick={() => setOpen(false)}>
@@ -211,7 +212,7 @@ function SettingsDialog({ user, initialTab, onClose }: { user: MenuUser; initial
             )}
             {tab === "aparencia" && (
               <section className="space-y-5" aria-label="Aparência">
-                <div><h3 className="text-lg font-semibold">Aparência</h3><p className="mt-1 text-sm text-abyss/65">Escolha a paleta de cores e se o site fica claro, escuro ou igual ao seu aparelho.</p></div>
+                <div><h3 className="text-lg font-semibold">Aparência</h3><p className="mt-1 text-sm text-abyss/65">Escolha se o site fica claro, escuro ou igual ao seu aparelho.</p></div>
                 <AppearancePanel onNavigate={onClose} />
               </section>
             )}

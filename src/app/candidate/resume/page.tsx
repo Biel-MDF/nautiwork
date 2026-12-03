@@ -7,6 +7,7 @@ import { Empty } from "@/components/ui";
 import { EducationManager, ExperienceManager } from "@/components/account-forms";
 import { DeleteProjectButton, ProjectForm } from "@/components/differentials";
 import { SkillBadge } from "@/components/ui";
+import { ResumeImport } from "@/components/ResumeImport";
 
 export const dynamic = "force-dynamic";
 export default async function ResumePage() {
@@ -20,6 +21,7 @@ export default async function ResumePage() {
         As empresas veem estas informações quando você se candidata a uma vaga delas. Título, cidade e habilidades ficam em{" "}
         <Link href="/candidate/profile" className="font-semibold text-tide">Perfil</Link>.
       </p>
+      <ResumeImport />
       <section aria-labelledby="exp-title" className="mb-8">
         <h2 id="exp-title" className="mb-3 text-lg font-bold">Experiência profissional</h2>
         <ExperienceManager items={p.experiences.map((e) => ({ id: e.id, company: e.company, role: e.role, description: e.description,

@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect } from "react";
-import { clearMe, useMe } from "@/lib/me";
+import { clearMe, useMe, panelLabel } from "@/lib/me";
 import { signOutAction } from "@/app/actions/auth";
 import { AccountMenu } from "./AccountMenu";
 import { MobileMenu } from "./MobileMenu";
@@ -19,7 +19,7 @@ export function NavAccount() {
     <>
       {user ? (
         <>
-          <Link href={home[user.role]} className="btn-ghost hidden px-4 sm:inline-flex">Meu painel</Link>
+          <Link href={home[user.role]} className={`btn-ghost hidden px-4 sm:inline-flex ${user.emperor ? "imp-text" : ""}`}>{panelLabel(user)}</Link>
           <NotificationBell unread={me?.unread ?? 0} panel={home[user.role]} />
           <AccountMenu signOutAction={async () => { clearMe(); await signOutAction(); }} user={user} />
         </>

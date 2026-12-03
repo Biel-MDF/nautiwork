@@ -18,3 +18,10 @@ export function statusTone(status: string) {
     default: return "tide";
   }
 }
+
+/** "Resposta prevista até 17/12" (prazo padrão de 14 dias); null quando a empresa já respondeu. */
+export function deadlineText(d: { due: string; state: string } | undefined) {
+  if (!d || d.state === "answered") return null;
+  const day = new Date(d.due).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", timeZone: "America/Sao_Paulo" });
+  return d.state === "late" ? { text: `Prazo vencido em ${day}: a empresa ainda não respondeu`, late: true } : { text: `Resposta prevista até ${day}`, late: false };
+}

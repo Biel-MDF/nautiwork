@@ -6,6 +6,7 @@ import { Shell } from "@/components/Shell";
 import { Stat } from "@/components/ui";
 import { appStatusLabel } from "@/lib/labels";
 import { ViewAsButtons } from "@/components/ViewMode";
+import { ADMIN_CAN, ADMIN_CANNOT, EMPEROR_NOTE } from "@/modules/admin-permissions";
 
 export const dynamic = "force-dynamic";
 
@@ -32,7 +33,7 @@ export default async function AdminDashboard() {
         <section className="imp-card card mb-6 flex items-center gap-4" aria-label="Imperador">
           <span className="imp-badge flex h-12 w-12 shrink-0 items-center justify-center rounded-full"><Crown size={26} /></span>
           <div><p className="imp-text font-display text-lg font-semibold">Imperador do Nautiwork</p>
-            <p className="text-sm text-abyss/75">Administrador maior: só você desativa ou reativa administradores, e ninguém desativa a sua conta.</p></div>
+            <p className="text-sm text-abyss/75">Administrador maior: você pode tudo, e ninguém desativa a sua conta.</p></div>
         </section>
       )}
       <section className="mb-6" aria-labelledby="ver-como">
@@ -54,6 +55,17 @@ export default async function AdminDashboard() {
           <ul className="mt-4 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2 lg:grid-cols-4">
             {order.map((k) => <li key={k} className="flex items-center gap-2"><span className={`h-2.5 w-2.5 rounded-full ${tone[k]}`} aria-hidden="true" />{appStatusLabel[k]}<span className="tabular ml-auto font-semibold">{count[k] ?? 0}</span></li>)}
           </ul></>}
+      </section>
+
+      <section className="card mt-6" aria-labelledby="permissoes">
+        <h2 id="permissoes" className="font-semibold">O que cada um pode fazer</h2>
+        <p className="mt-1 text-sm text-abyss/70">{EMPEROR_NOTE}</p>
+        <div className="mt-4 grid gap-5 sm:grid-cols-2">
+          <div><h3 className="text-sm font-semibold text-reef">Administradores podem</h3>
+            <ul className="mt-2 space-y-1.5 text-sm">{ADMIN_CAN.map((t) => <li key={t} className="flex gap-2"><span aria-hidden="true" className="text-reef">✓</span>{t}</li>)}</ul></div>
+          <div><h3 className="imp-text text-sm font-semibold">Só o Imperador pode</h3>
+            <ul className="mt-2 space-y-1.5 text-sm">{ADMIN_CANNOT.map((t) => <li key={t} className="flex gap-2"><span aria-hidden="true" className="imp-text"><Crown size={14} /></span>{t}</li>)}</ul></div>
+        </div>
       </section>
 
       <section className="mt-6" aria-labelledby="cadastros">

@@ -64,7 +64,7 @@ export function JobCard({ job, score, save, commute }: { job: JobCardJob; score?
   const salary = salaryRange(job.salaryMin, job.salaryMax);
   const mark = job.company.userId;
   return (
-    <article className="card group relative flex h-full flex-col transition-colors hover:border-tide/60">
+    <article className="job-card card group relative flex h-full flex-col transition-colors hover:border-tide/60">
       <div className="flex items-start gap-3">
         {mark && <CompanyMark userId={mark} name={job.company.name} imageVersion={job.company.user?.image ? job.company.user.image.updatedAt.getTime() : null} size={44} />}
         <div className="min-w-0 flex-1">
@@ -92,6 +92,36 @@ export function JobCard({ job, score, save, commute }: { job: JobCardJob; score?
           {job.skills.slice(0, 4).map((s) => <span key={s.skill.name} className="chip">{s.skill.name}</span>)}
         </div> : <span />}
         {job.publishedAt && <time dateTime={job.publishedAt.toISOString()} className="shrink-0 text-xs text-abyss/60">{timeAgo(job.publishedAt)}</time>}
+      </div>
+    </article>
+  );
+}
+
+/**
+ * Vaga em uma linha (lista compacta): o essencial para comparar muitas vagas de relance.
+ * Título, empresa, local e modalidade, salário, compatibilidade e quando saiu.
+ */
+export function JobRow({ job, score, save }: { job: JobCardJob; score?: number; save?: "saved" | "unsaved" | "login" }) {
+  const salary = salaryRange(job.salaryMin, job.salaryMax);
+  return (
+    <article className="job-row group relative grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 rounded-control border border-mist/70 bg-casco/60 px-4 py-3 transition-colors hover:border-tide/60 sm:grid-cols-[minmax(0,1fr)_10rem_auto]">
+      <div className="min-w-0">
+        <h3 className="truncate text-[15px] font-semibold leading-snug">
+          <Link href={`/jobs/${job.id}`} className="after:absolute after:inset-0 after:rounded-control group-hover:text-deep">{job.title}</Link>
+        </h3>
+        <p className="truncate text-sm text-abyss/70">
+          <Link href={`/companies/${job.company.id}`} className="relative z-10 hover:text-tide hover:underline"><CompanyName name={job.company.name} /></Link>
+          <span aria-hidden="true"> · </span>{job.location}<span aria-hidden="true"> · </span>{workModeLabel[job.workMode]}
+          {job.forApprentice && <span className="ml-2 text-xs text-tide">Aprendiz</span>}{job.pcdOnly && <span className="ml-2 text-xs text-reef">PcD</span>}
+        </p>
+      </div>
+      <p className="tabular col-start-1 row-start-2 truncate text-sm sm:col-start-2 sm:row-start-1 sm:text-right">
+        {salary ? <span className="font-medium text-abyss">{salary}</span> : <span className="text-abyss/55">Salário não informado</span>}
+        {job.publishedAt && <span className="block text-xs text-abyss/55">{timeAgo(job.publishedAt)}</span>}
+      </p>
+      <div className="relative z-10 col-start-2 row-span-2 row-start-1 flex items-center gap-1 sm:col-start-3 sm:row-span-1">
+        {score !== undefined && <ScoreRing score={score} size={40} />}
+        {save && <SaveIconButton jobId={job.id} state={save} title={job.title} />}
       </div>
     </article>
   );

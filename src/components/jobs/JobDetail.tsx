@@ -1,5 +1,6 @@
 // Detalhe de uma vaga: usado na página da vaga e no painel ao lado da lista (/jobs).
 import Link from "next/link";
+import { ResponseDeadline } from "@/components/ResponseDeadline";
 import { assistantEnabled } from "@/modules/assistant/config";
 import { currentUser } from "@/lib/rbac";
 import { db } from "@/lib/db";
@@ -31,6 +32,7 @@ export async function loadJobDetail(id: string) {
 
   const response = (await responseStats([job.company.id])).get(job.company.id) ?? null;
   let compat = null, applied = false, saved = false, commute: number | null = null;
+  let appliedAt: { createdAt: Date; status: string } | null = null;
   if (session?.user.role === "CANDIDATE") {
     const p = await db.candidateProfile.findUnique({ where: { userId: session.user.id }, include: { skills: { include: { skill: true } } } });
     if (p) {
@@ -39,25 +41,26 @@ export async function loadJobDetail(id: string) {
         { skills: p.skills.map((s) => s.skill.name), interestArea: p.interestArea, workMode: p.workMode, location: p.location, yearsExperience: p.yearsExperience },
         { skills: job.skills.map((s) => s.skill.name), area: job.area, workMode: job.workMode, location: job.location, minYears: job.minYears });
       const [a, s] = await Promise.all([
-        db.jobApplication.findUnique({ where: { jobId_candidateId: { jobId: job.id, candidateId: p.id } }, select: { id: true } }),
+        db.jobApplication.findUnique({ where: { jobId_candidateId: { jobId: job.id, candidateId: p.id } }, select: { id: true, createdAt: true, status: true } }),
         db.savedJob.findUnique({ where: { candidateId_jobId: { candidateId: p.id, jobId: job.id } }, select: { jobId: true } }),
       ]);
-      applied = !!a; saved = !!s;
+      applied = !!a; saved = !!s; appliedAt = a;
     }
   }
-  return { job, session, compat, applied, saved, response, commute };
+  return { job, session, compat, applied, saved, response, commute, appliedAt };
 }
 
 export type JobDetailData = NonNullable<Awaited<ReturnType<typeof loadJobDetail>>>;
 
 function Actions({ d, className = "" }: { d: JobDetailData; className?: string }) {
-  const { job, session, applied, saved } = d;
+  const { job, session, applied, saved, appliedAt } = d;
   return (
     <div className={className}>
       {session?.user.role === "COMPANY" || session?.user.role === "ADMIN" ? <p className="text-sm text-abyss/80">Só contas de candidato podem se candidatar.</p> : (
         <>
           {job.status === "ACTIVE" && <ApplyButton jobId={job.id} applied={applied} loggedIn={!!session} />}
           {session?.user.role === "CANDIDATE" && <SaveButton jobId={job.id} saved={saved} />}
+          {appliedAt && <p className="mt-2"><ResponseDeadline createdAt={appliedAt.createdAt} status={appliedAt.status} /></p>}
         </>
       )}
     </div>

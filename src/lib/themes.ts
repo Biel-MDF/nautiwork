@@ -62,6 +62,8 @@ export const PALETTE_IDS = Object.keys(PALETTES) as PaletteId[];
 export const DEFAULT_PALETTE: PaletteId = "oceano";
 export const DEFAULT_MODE: ModeChoice = "dark";
 export const THEME_STORAGE_KEY = "nw-theme";
+/** Presente só no aparelho em que o Imperador está logado: libera as paletas (ver lib/me.ts). */
+export const PALETTE_GATE_KEY = "nw-imp";
 
 /**
  * Tema personalizado: cada linha da tabela escolhe de qual paleta vem um grupo de cores.
@@ -137,7 +139,7 @@ export function themeBootScript(): string {
       for (const g of CUSTOM_GROUP_IDS) groups[id][m][g] = CUSTOM_GROUPS[g].roles.map((r) => `--c-${r}:${rgb(PALETTES[id][m][r])}`).join(";");
   }
   const def = JSON.stringify(DEFAULT_CUSTOM);
-  return `(function(){try{var s=JSON.parse(localStorage.getItem("${THEME_STORAGE_KEY}")||"{}");var G=${JSON.stringify(groups)};var X=${JSON.stringify(MODE_EXTRAS)};var gs=${JSON.stringify(CUSTOM_GROUP_IDS)};var p=s.palette==="custom"||G[s.palette]?s.palette:"${DEFAULT_PALETTE}";var m=s.mode==="light"||s.mode==="system"||s.mode==="dark"?s.mode:"${DEFAULT_MODE}";var r=document.documentElement;if(p==="custom"){var c=${def};var u=s.custom||{};gs.forEach(function(g){if(G[u[g]])c[g]=u[g]});var css=["dark","light"].map(function(md){return ':root[data-palette="custom"]'+(md==="light"?'[data-mode="light"]':"")+"{"+gs.map(function(g){return G[c[g]][md][g]}).join(";")+";"+X[md]+"}"}).join("\\n");var st=document.createElement("style");st.id="nw-custom";st.textContent=css;document.head.appendChild(st)}var q=window.matchMedia("(prefers-color-scheme: light)");function apply(){r.dataset.mode=m==="system"?(q.matches?"light":"dark"):m}r.dataset.palette=p;r.dataset.theme=m;apply();if(m==="system"&&q.addEventListener)q.addEventListener("change",apply)}catch(e){}})();`;
+  return `(function(){try{var s=JSON.parse(localStorage.getItem("${THEME_STORAGE_KEY}")||"{}");var G=${JSON.stringify(groups)};var X=${JSON.stringify(MODE_EXTRAS)};var gs=${JSON.stringify(CUSTOM_GROUP_IDS)};var imp=localStorage.getItem("${PALETTE_GATE_KEY}")==="1";var p=imp&&(s.palette==="custom"||G[s.palette])?s.palette:"${DEFAULT_PALETTE}";var m=s.mode==="light"||s.mode==="system"||s.mode==="dark"?s.mode:"${DEFAULT_MODE}";var r=document.documentElement;if(p==="custom"){var c=${def};var u=s.custom||{};gs.forEach(function(g){if(G[u[g]])c[g]=u[g]});var css=["dark","light"].map(function(md){return ':root[data-palette="custom"]'+(md==="light"?'[data-mode="light"]':"")+"{"+gs.map(function(g){return G[c[g]][md][g]}).join(";")+";"+X[md]+"}"}).join("\\n");var st=document.createElement("style");st.id="nw-custom";st.textContent=css;document.head.appendChild(st)}var q=window.matchMedia("(prefers-color-scheme: light)");function apply(){r.dataset.mode=m==="system"?(q.matches?"light":"dark"):m}r.dataset.palette=p;r.dataset.theme=m;apply();if(m==="system"&&q.addEventListener)q.addEventListener("change",apply)}catch(e){}})();`;
 }
 
 /** Cor de fundo da combinação, para a barra do navegador no celular (meta theme-color). */

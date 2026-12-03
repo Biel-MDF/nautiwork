@@ -65,6 +65,7 @@ export default function Account() {
 
       {me?.role === "CANDIDATE" && (
         <Group title="Meu perfil">
+          <Row icon="scan-outline" label="Preencher perfil com o currículo" hint="PDF ou foto" onPress={() => router.push("/resume-import")} />
           <Row icon="bookmark-outline" label="Vagas salvas" onPress={() => router.push("/saved")} />
           <Row icon="create-outline" label="Editar perfil e habilidades" hint="abre no site" onPress={() => web("/candidate/profile")} />
           <Row icon="document-text-outline" label="Currículo" hint="abre no site" onPress={() => web("/candidate/resume")} />
@@ -72,8 +73,8 @@ export default function Account() {
         </Group>
       )}
       {(me?.role === "COMPANY" || me?.role === "ADMIN") && (
-        <Group title="Painel">
-          <Row icon="grid-outline" label={me.role === "COMPANY" ? "Painel da empresa" : "Painel do administrador"} hint="abre no site"
+        <Group title={me.emperor ? "Painel do Imperador" : "Painel"}>
+          <Row icon="grid-outline" label={me.role === "COMPANY" ? "Painel da empresa" : me.emperor ? "Painel do Imperador" : "Painel do administrador"} hint="abre no site"
             onPress={() => web(me.role === "COMPANY" ? "/company/dashboard" : "/admin/dashboard")} />
         </Group>
       )}

@@ -11,9 +11,17 @@ import { marketAreaById } from "./market/areas";
 import { coherenceErrors, scanJobText } from "./job-safety";
 import { geocodeCep, kmForMinutes } from "./geo";
 
-export const PAGE_SIZE = 12;
+export const PAGE_SIZE = 20;
+/** Teto de vagas ordenadas por compatibilidade (a nota é calculada em memória, vaga a vaga). */
+const RANK_LIMIT = 1000;
 
-export async function searchJobs(input: z.input<typeof jobSearchSchema>, home?: { lat: number | null; lng: number | null } | null) {
+type Scorer = (job: { id: string; area: string; workMode: string; location: string; minYears: number; skills: { skill: { name: string } }[] }) => number | undefined;
+
+/**
+ * Busca de vagas com filtros e ordem. "compativeis" só vale com `score` (candidato com perfil):
+ * as vagas filtradas recebem a nota em memória e a página sai das mais compatíveis.
+ */
+export async function searchJobs(input: z.input<typeof jobSearchSchema>, home?: { lat: number | null; lng: number | null } | null, score?: Scorer) {
   const f = jobSearchSchema.parse(input);
   const where: Prisma.JobWhereInput = { status: "ACTIVE", flagged: false, company: { user: { active: true } } };
   if (f.q) where.OR = [
@@ -44,14 +52,25 @@ export async function searchJobs(input: z.input<typeof jobSearchSchema>, home?: 
     ] }];
   }
   if (f.days) where.publishedAt = { gte: new Date(Date.now() - f.days * 86_400_000) };
+  const include = { company: jobCardCompany, skills: { include: { skill: true } } } as const;
+  const sort = f.sort === "compativeis" && !score ? "recentes" : f.sort ?? "recentes";
+  if (sort === "compativeis") {
+    const pool = await db.job.findMany({ where, orderBy: { publishedAt: "desc" }, take: RANK_LIMIT,
+      select: { id: true, area: true, workMode: true, location: true, minYears: true, skills: { select: { skill: { select: { name: true } } } } } });
+    const ranked = pool.map((j, i) => ({ id: j.id, s: score!(j) ?? -1, i })).sort((a, b) => b.s - a.s || a.i - b.i);
+    const ids = ranked.slice((f.page - 1) * PAGE_SIZE, f.page * PAGE_SIZE).map((r) => r.id);
+    const rows = await db.job.findMany({ where: { id: { in: ids } }, include });
+    const items = ids.map((id) => rows.find((r) => r.id === id)!).filter(Boolean);
+    return { items, total: pool.length, page: f.page, pages: Math.max(1, Math.ceil(pool.length / PAGE_SIZE)), sort };
+  }
+  const orderBy: Prisma.JobOrderByWithRelationInput[] = sort === "salario"
+    ? [{ salaryMax: { sort: "desc", nulls: "last" } }, { salaryMin: { sort: "desc", nulls: "last" } }, { publishedAt: "desc" }]
+    : [{ publishedAt: "desc" }];
   const [items, total] = await Promise.all([
-    db.job.findMany({
-      where, orderBy: { publishedAt: "desc" }, skip: (f.page - 1) * PAGE_SIZE, take: PAGE_SIZE,
-      include: { company: jobCardCompany, skills: { include: { skill: true } } },
-    }),
+    db.job.findMany({ where, orderBy, skip: (f.page - 1) * PAGE_SIZE, take: PAGE_SIZE, include }),
     db.job.count({ where }),
   ]);
-  return { items, total, page: f.page, pages: Math.max(1, Math.ceil(total / PAGE_SIZE)) };
+  return { items, total, page: f.page, pages: Math.max(1, Math.ceil(total / PAGE_SIZE)), sort };
 }
 
 export async function getCompanyOf(userId: string) {

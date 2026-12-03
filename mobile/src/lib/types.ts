@@ -8,13 +8,15 @@ export type JobCard = {
 
 export type JobDetail = JobCard & {
   match: { score: number; criteria: { label: string; ratio: number; detail: string }[]; missing: string[] } | null;
-  application: { status: string; label: string; updatedAt: string } | null;
+  application: { status: string; label: string; updatedAt: string; deadline: Deadline } | null;
   minYears: number; description: string; responsibilities: string | null; requirements: string | null; benefits: string | null;
   companyAbout: string | null; url: string;
 };
 
+export type Deadline = { due: string; state: "pending" | "late" | "answered" };
+
 export type Application = {
-  id: string; status: string; label: string; match: number | null; createdAt: string; updatedAt: string;
+  id: string; status: string; label: string; match: number | null; createdAt: string; updatedAt: string; deadline: Deadline;
   job: { id: string; title: string; location: string; company: Company };
 };
 

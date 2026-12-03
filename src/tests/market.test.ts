@@ -74,3 +74,34 @@ describe("preferências de interface", () => {
     expect(sanitizeUi({ width: "wide", density: "xx", jobs: "grid" })).toEqual({ ...UI_DEFAULTS, width: "wide", jobs: "grid" });
   });
 });
+
+describe("renda média", () => {
+  it("toda área de mercado tem salário oficial com fonte", async () => {
+    const { OFFICIAL_SALARY } = await import("@/modules/market/salaries");
+    for (const a of MARKET_AREAS) {
+      const s = OFFICIAL_SALARY[a.id];
+      expect(s, a.id).toBeTruthy();
+      expect(s.average, a.id).toBeGreaterThan(1000);
+      expect(s.url.startsWith("https://www.salario.com.br/"), a.id).toBe(true);
+    }
+  });
+  it("calcula a média pelo meio da faixa e ignora vagas sem salário", async () => {
+    const { averageSalary, jobSalaryPoint } = await import("@/modules/market/salaries");
+    expect(jobSalaryPoint(2000, 4000)).toBe(3000);
+    expect(jobSalaryPoint(null, 5000)).toBe(5000);
+    expect(jobSalaryPoint(null, null)).toBeNull();
+    expect(averageSalary([{ salaryMin: 2000, salaryMax: 4000 }, { salaryMin: 5000, salaryMax: null }, { salaryMin: null, salaryMax: null }]))
+      .toEqual({ average: 4000, jobs: 2 });
+    expect(averageSalary([])).toBeNull();
+  });
+  it("a análise traz a renda média só das vagas compatíveis", () => {
+    const jobs = [
+      job("a", "Tecnologia", ["React", "TypeScript"], { salaryMin: 4000, salaryMax: 6000 }),
+      job("b", "Logística", ["Excel", "Roteirização"], { salaryMin: 20000, salaryMax: 30000, workMode: "ONSITE", location: "Santos" }),
+    ];
+    const r = analyzeProfile({ skills: ["React", "TypeScript"], workMode: "REMOTE", location: "São Paulo", yearsExperience: 1 }, jobs);
+    expect(r.income).toEqual({ average: 5000, jobs: 1, compatible: 1 });
+    expect(r.areas[0].salary?.occupation).toBeTruthy();
+    expect(analyzeProfile({ skills: ["Mergulho"], yearsExperience: 0 }, jobs).income).toBeNull();
+  });
+});
