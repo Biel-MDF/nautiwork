@@ -8,7 +8,8 @@ import { Button } from "@/components/ui";
 import { c, font, r } from "@/theme";
 
 export default function Login() {
-  const { signIn } = useAuth();
+  const { signIn, signInWithGoogle } = useAuth();
+  const [gBusy, setGBusy] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [show, setShow] = useState(false);
@@ -24,6 +25,13 @@ export default function Login() {
     finally { setBusy(false); }
   };
 
+  const google = async () => {
+    setGBusy(true); setError("");
+    try { if (await signInWithGoogle()) { if (router.canGoBack()) router.back(); else router.replace("/"); } }
+    catch (e) { setError((e as Error).message); }
+    finally { setGBusy(false); }
+  };
+
   const input = { color: c.text, fontSize: 16, borderWidth: 1, borderColor: c.line, borderRadius: r.control, paddingHorizontal: 14, height: 52, backgroundColor: c.surface } as const;
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.bg }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
@@ -32,6 +40,11 @@ export default function Login() {
           <LogoMark size={56} />
           <Text style={[font.h1, { textAlign: "center" }]}>Entre no Nautiwork</Text>
           <Text style={[font.small, { textAlign: "center" }]}>A mesma conta do site: candidatos, empresas e equipe.</Text>
+        </View>
+        <Button title="Continuar com o Google" icon="logo-google" variant="ghost" onPress={google} loading={gBusy} disabled={busy} />
+        <Text style={[font.small, { textAlign: "center" }]}>Sem conta ainda? O Google cria uma conta de candidato, com os termos de uso do site.</Text>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+          <View style={{ flex: 1, height: 1, backgroundColor: c.line }} /><Text style={font.small}>ou com e-mail e senha</Text><View style={{ flex: 1, height: 1, backgroundColor: c.line }} />
         </View>
         <TextInput style={input} value={email} onChangeText={setEmail} placeholder="E-mail" placeholderTextColor={c.faint} autoCapitalize="none" autoComplete="email"
           keyboardType="email-address" textContentType="username" returnKeyType="next" onSubmitEditing={() => pass.current?.focus()} accessibilityLabel="E-mail" />

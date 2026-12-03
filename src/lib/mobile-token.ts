@@ -29,3 +29,22 @@ export async function readMobileToken(header: string | null): Promise<{ userId: 
     return typeof payload.sub === "string" ? { userId: payload.sub, sv: Number(payload.sv ?? 0) } : null;
   } catch { return null; }
 }
+
+// Entrar com o Google no app: o navegador do app volta com um código curto (2 min), preso ao
+// desafio que o app gerou (como no PKCE). Sem o "verifier" que só o app tem, o código não vale.
+const CODE_AUDIENCE = "nautiwork-app-code";
+
+export async function signAppCode(userId: string, sessionVersion: number, challenge: string) {
+  return new SignJWT({ sv: sessionVersion, ch: challenge }).setProtectedHeader({ alg: "HS256" }).setSubject(userId)
+    .setIssuer(ISSUER).setAudience(CODE_AUDIENCE).setJti(crypto.randomUUID()).setIssuedAt().setExpirationTime("2m").sign(await key());
+}
+
+export async function readAppCode(code: string, verifier: string): Promise<{ userId: string; sv: number; jti: string } | null> {
+  try {
+    const { payload } = await jwtVerify(code, await key(), { issuer: ISSUER, audience: CODE_AUDIENCE, algorithms: ["HS256"] });
+    const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)));
+    const challenge = Buffer.from(digest).toString("base64url");
+    if (typeof payload.sub !== "string" || !payload.jti || payload.ch !== challenge) return null;
+    return { userId: payload.sub, sv: Number(payload.sv ?? 0), jti: payload.jti };
+  } catch { return null; }
+}

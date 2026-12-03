@@ -251,6 +251,10 @@ r = await anon.req("POST", "/api/profile/resume/apply", { skills: ["X"] });
 check("gravar a leitura do currículo exige login", r.status === 401 || r.status === 403, `status ${r.status}`);
 r = await cand.req("POST", "/api/profile/resume/apply", { linkedinUrl: "https://evil.example/x" });
 check("leitura do currículo recusa LinkedIn inválido", r.status === 400, `status ${r.status}`);
+r = await anon.req("GET", `/app-login/google?redirect=${encodeURIComponent("https://golpe.example")}&ch=${"a".repeat(43)}`);
+check("login do Google no app recusa voltar para site estranho", r.status === 400, `status ${r.status}`);
+r = await anon.req("POST", "/api/mobile/session/google", { code: "x".repeat(30), verifier: "b".repeat(43) });
+check("código falso do Google no app não vira token", r.status === 401, `status ${r.status}`);
 r = await anon.req("GET", "/jobs?mercado=ti");
 check("filtro por área de mercado em /jobs responde 200", r.status === 200, `status ${r.status}`);
 

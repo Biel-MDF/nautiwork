@@ -18,7 +18,7 @@ export default auth((req) => {
   // API do app (CORS aberto): só vale o token do cabeçalho. O cookie do site é retirado da
   // requisição, então nada em /api/mobile age ou lê dados com a sessão do navegador.
   if (path.startsWith("/api/mobile/")) {
-    if (req.method !== "GET" && req.method !== "OPTIONS" && path !== "/api/mobile/session" && !req.headers.get("authorization"))
+    if (req.method !== "GET" && req.method !== "OPTIONS" && path !== "/api/mobile/session" && path !== "/api/mobile/session/google" && !req.headers.get("authorization"))
       return NextResponse.json({ error: "Entre no app para continuar." }, { status: 401 });
     const headers = new Headers(req.headers);
     headers.delete("cookie");

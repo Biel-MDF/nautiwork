@@ -2,7 +2,7 @@ import type { NextAuthConfig } from "next-auth";
 
 // Config leve (sem Prisma) — usada também pelo middleware (edge).
 export default {
-  pages: { signIn: "/login" },
+  pages: { signIn: "/login", error: "/login" },
   providers: [],
   session: { strategy: "jwt", maxAge: 60 * 60 * 24 * 7 },
   callbacks: {
