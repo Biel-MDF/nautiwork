@@ -26,7 +26,7 @@ Todas as rotas ficam em `src/app/api/` e passam pelo `handle` (`src/lib/errors.t
 
 | Método | Rota | Quem | Descrição |
 |---|---|---|---|
-| GET | /api/jobs | público | Busca com filtros: q, area, mercado (área do /mercado), location, workMode, contractType, seniority, minSalary, salary, days, noExp, aprendiz, pcd, maxMin (minutos de deslocamento, com CEP), page |
+| GET | /api/jobs | público | Busca com filtros: q, area, mercado (área do /mercado), location, workMode, contractType, seniority, minSalary, salary, days, noExp, aprendiz, pcd, maxMin (minutos de deslocamento, com CEP), sort (`recentes`, `salario` ou `compativeis`; este só para candidato), page (20 por página) |
 | POST | /api/jobs | empresa | Cria vaga |
 | PATCH | /api/jobs/:id | empresa dona | Edita a vaga, ou `{status}` para pausar, reativar ou encerrar |
 | POST | /api/jobs/:id/confirm | empresa dona | Confirma que a vaga segue aberta (renova os 30 dias de validade) |
@@ -48,6 +48,8 @@ Todas as rotas ficam em `src/app/api/` e passam pelo `handle` (`src/lib/errors.t
 | PATCH/DELETE | /api/profile/educations/:id | candidato dono | Edita ou exclui formação |
 | POST | /api/profile/experiences | candidato | Adiciona experiência (`{company, role, description?, startDate, endDate?}`, datas ISO) |
 | PATCH/DELETE | /api/profile/experiences/:id | candidato dono | Edita ou exclui experiência |
+| POST | /api/profile/resume/read | candidato | `multipart/form-data` com `file` (PDF ou JPG/PNG/WebP, até 4 MB) → `{found, missing, draft}`: só o que falta no perfil. Não grava nada; o arquivo é lido em memória. 10 leituras a cada 10 min |
+| POST | /api/profile/resume/apply | candidato | Grava os itens marcados (`{headline?, about?, objective?, location?, linkedinUrl?, yearsExperience?, skills[], experiences[], educations[]}`). Nunca troca um campo já preenchido |
 | POST | /api/projects | candidato | Cadastra projeto e gera o link de confirmação para o professor; 10 por dia |
 | DELETE | /api/projects/:id | candidato dono | Exclui projeto |
 | POST | /api/projects/validate | público (link) | O professor confirma ou recusa o projeto pelo token; 20 por hora por IP |
@@ -92,6 +94,7 @@ Usada pelo app em `mobile/`. Só vale o token do cabeçalho `Authorization: Bear
 | Método | Rota | Quem | Descrição |
 |---|---|---|---|
 | POST | /api/mobile/session | público | `{email, password}` → `{token, expiresInDays: 30}`. Limite de 8 tentativas por e-mail e 30 por IP |
+| POST | /api/mobile/session/google | público | `{code, verifier}` → token do app. O código vem de `/app-login/google` (vale 2 minutos, uma vez, e só com o `verifier` cujo SHA-256 foi enviado como `ch`) |
 | GET | /api/mobile/me | logado | Conta, avisos não lidos e números do candidato |
 | GET | /api/mobile/jobs | público | Mesmos filtros de `/api/jobs`; com login, traz compatibilidade e vagas salvas |
 | GET | /api/mobile/jobs/:id | público | Vaga completa; com login de candidato, a compatibilidade critério por critério e a candidatura, se houver |
@@ -101,6 +104,7 @@ Usada pelo app em `mobile/`. Só vale o token do cabeçalho `Authorization: Bear
 | POST | /api/mobile/apply | candidato | Candidata-se (mesma regra de `/api/applications`) |
 | GET | /api/mobile/notifications | logado | Até 50 notificações |
 | PATCH | /api/mobile/notifications | logado | Marca como lidas (mesma regra de `/api/notifications`) |
+| POST | /api/mobile/resume/read e /api/mobile/resume/apply | candidato | Mesmas regras de `/api/profile/resume/*` |
 | DELETE | /api/mobile/account | candidato ou empresa | Exclui a conta (mesma regra de `/api/account`) |
 
 Erros: JSON `{error, fields?}` com 400, 401, 403, 404, 409, 413 (imagem grande), 415 (formato não aceito), 422, 429, 500 ou 503. Falhas da IA durante a resposta do assistente chegam no próprio streaming, já traduzidas.
