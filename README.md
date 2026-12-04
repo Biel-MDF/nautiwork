@@ -4,7 +4,7 @@ Site: https://nautiwork.vercel.app · Código: https://github.com/Biel-MDF/nauti
 
 Slogan: *Sua carreira em um oceano de **possibilidades**.*
 
-Versão atual: **1.8.0** (04/12/2026). O que mudou em cada versão está em [`CHANGELOG.md`](CHANGELOG.md). A documentação técnica completa (requisitos, arquitetura, regras de negócio, API, segurança, testes e operação) é mantida no documento do projeto; os arquivos de `docs/` são o recorte técnico de cada assunto.
+Versão atual: **1.8.1** (04/12/2026). Contato e suporte: nautiwork.br@gmail.com. O que mudou em cada versão está em [`CHANGELOG.md`](CHANGELOG.md). A documentação técnica completa (requisitos, arquitetura, regras de negócio, API, segurança, testes e operação) é mantida no documento do projeto; os arquivos de `docs/` são o recorte técnico de cada assunto.
 
 Plataforma de empregabilidade (projeto de TCC) que conecta candidatos e empresas: perfil profissional e currículo, busca de vagas, candidatura, acompanhamento de status e gestão de recrutamento. Funciona no navegador, como app instalável pelo próprio site (PWA) e tem um app nativo para Android e iPhone em `mobile/` (React Native com Expo, não publicado nas lojas).
 
@@ -70,7 +70,7 @@ Ao mudar o `schema.prisma`, crie uma nova migration com `npx prisma migrate dev 
 | `AUTH_SECRET` | sim | Assinatura das sessões (Auth.js) |
 | `APP_URL` | sim em produção | Endereço público usado nos links dos e-mails. Em produção os links nunca são montados a partir do cabeçalho `Host` (que pode ser forjado) |
 | `RESEND_API_KEY`, `EMAIL_FROM` | para enviar e-mail de verdade | Conta no Resend com domínio verificado. Sem elas, em desenvolvimento os e-mails aparecem no console do servidor; em produção não são enviados |
-| `SUPPORT_EMAIL` | para receber pedidos de suporte por e-mail | Endereço da equipe. Não aparece no site; o e-mail sai com "responder para" o usuário |
+| `SUPPORT_EMAIL` | não | Troca o destino dos avisos de novos pedidos de suporte. Sem ela, vão para o e-mail público de suporte, `nautiwork.br@gmail.com` (`SUPPORT_CONTACT_EMAIL` em `src/lib/brand.ts`, o mesmo do rodapé, dos Termos, da Privacidade e do Manual). O e-mail sai com "responder para" o usuário |
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | recomendadas em produção | Limite de tentativas compartilhado entre instâncias |
 | `NEXT_PUBLIC_ASSISTANT` | para ligar o assistente | `1` liga o assistente (botão, página e API). Sem ela o assistente fica desligado. Lida no build: depois de mudar, publique de novo |
 | `AI_GATEWAY_API_KEY` | para o assistente fora da Vercel | Chave da Vercel AI Gateway. Na Vercel não precisa: a autenticação é feita pelo token OIDC do próprio projeto |
@@ -86,7 +86,7 @@ Ao mudar o `schema.prisma`, crie uma nova migration com `npx prisma migrate dev 
 |---|---|---|
 | `npm test` | 112 unitários: leitura de currículo, renda média, compatibilidade, validações, checagem de imagem, limite de tentativas, e-mail, temas (contraste), regras das vagas, provas, modos do assistente, token do app | nada |
 | `npm run test:integration` | 71 de serviços (inclui o login com o Google) contra um PostgreSQL real: candidatura duplicada (inclusive simultânea), permissões entre empresas, status e histórico, currículo, notificações, senha, imagens, tokens de e-mail, diferenciais, Imperador, dados do assistente | `TEST_DATABASE_URL` no `.env` |
-| `npm run test:smoke` | 238 checagens de fluxo HTTP (219 sem a parte de e-mail) contra o servidor rodando: cadastro, login, vagas, filtros, candidatura, 401/403/404/409, páginas por papel, upload, e-mail, queda de sessão, modo de visualização, PWA, API do app, leitura de currículo, Manual, assistente | servidor rodando e seed aplicado |
+| `npm run test:smoke` | 239 checagens de fluxo HTTP (220 sem a parte de e-mail) contra o servidor rodando: cadastro, login, vagas, filtros, candidatura, 401/403/404/409, páginas por papel, upload, e-mail, queda de sessão, modo de visualização, PWA, API do app, leitura de currículo, Manual, assistente | servidor rodando e seed aplicado |
 | `cd mobile && npm run lint && npm run typecheck` | Lint do Expo e tipos do app nativo | dependências de `mobile/` instaladas |
 
 **Integração contínua:** `.github/workflows/ci.yml` roda tipos, lint, testes unitários, de integração (PostgreSQL em container) e o smoke test completo contra um build de produção. Um segundo job confere o app nativo: tipos, lint, dependências do Expo e empacotamento. Os dois rodam em todo push na `main` e em todo pull request. O resultado aparece na aba Actions do GitHub e como um sinal verde ou vermelho em cada commit.

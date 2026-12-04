@@ -16,7 +16,7 @@ export default function Termos() {
       id: "servico", title: "O que é o Nautiwork",
       body: <>
         <p>O Nautiwork aproxima pessoas que procuram trabalho de empresas com vagas abertas. A plataforma não é agência de emprego, não participa da contratação e não garante entrevista, contratação ou qualquer resultado.</p>
-        <p>É um projeto acadêmico (TCC). Pode ter instabilidades, mudanças sem aviso prévio e dados de demonstração, que são sempre marcados com [Demo].</p>
+        <p>É um projeto acadêmico (TCC). Pode ter instabilidades, mudanças sem aviso prévio e dados de demonstração, que são sempre marcados com o selo Demo.</p>
       </>,
     },
     {

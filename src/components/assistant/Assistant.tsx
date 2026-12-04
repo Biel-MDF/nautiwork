@@ -3,7 +3,7 @@
 // tela cheia no celular). A conversa e a biblioteca de IA só carregam quando o painel abre.
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useSitePath } from "@/lib/use-site-path";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { AssistantUIMessage } from "@/modules/assistant/agent";
 import type { Who } from "./Conversation";
@@ -43,7 +43,7 @@ export function Assistant({ raised = false }: { raised?: boolean }) {
   const [loadError, setLoadError] = useState(false);
   const launcher = useRef<HTMLButtonElement>(null);
   const titleId = useId();
-  const pathname = usePathname();
+  const pathname = useSitePath();
   // a página da vaga tem a barra de candidatura fixa embaixo no celular
   const overBar = /^\/jobs\/[^/]+$/.test(pathname ?? "");
 

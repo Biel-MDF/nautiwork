@@ -2,6 +2,20 @@
 
 Todas as mudanças relevantes do Nautiwork, da mais recente para a mais antiga. O formato segue a ideia do [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/): cada versão separa o que foi adicionado, alterado, corrigido e o que mexe em segurança. As versões são numeradas por entrega (versionamento semântico simplificado: a segunda casa sobe a cada lote de funcionalidades, a terceira a cada correção ou ajuste de documentação). Datas no fuso de Brasília.
 
+## [1.8.1] - 2026-12-04
+
+### Alterado
+- E-mail de contato e suporte: nautiwork.br@gmail.com, no rodapé, nos Termos, na Política de Privacidade e no Manual (site, app e PDF). Fica em `SUPPORT_CONTACT_EMAIL` (`src/lib/brand.ts`) e é também o destino padrão dos avisos de suporte; a variável `SUPPORT_EMAIL` continua podendo trocar esse destino.
+
+### Corrigido
+- Erro de hidratação do React (#418) na página inicial de visitante na primeira visita depois de uma publicação.
+- Manual do app sem carregar na versão web logada (pré-checagem de CORS de `/api/mobile/manual` com 405).
+- Busca de vagas com página depois da última: agora vai para a última página.
+- App: Ler currículo e Excluir conta pedem login; Ler currículo avisa que é só para candidatos; a tela Entrar leva para as vagas quem já entrou.
+- Manual: o deploy não espera os testes (texto dizia o contrário); frase do slogan revista.
+- Sobre e Termos falam no selo "Demo", como o site mostra.
+- Campos de arquivo da leitura de currículo com rótulo para leitores de tela.
+
 ## [1.8.0] - 2026-12-04
 
 ### Adicionado

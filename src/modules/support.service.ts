@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { SUPPORT_CONTACT_EMAIL } from "@/lib/brand";
 import { HttpError } from "@/lib/errors";
 import { actionMail, escapeHtml, sendMail } from "@/lib/mailer";
 import { supportMessageSchema, supportStatusSchema, supportTicketSchema } from "@/lib/validators";
@@ -17,8 +18,8 @@ const plainName = (n: string) => n.replace(/\[[^\]]*\]\s*/g, "");
 async function alertStaff(ticketId: string, subject: string, intro: string, message: string, from: { name: string; email: string }) {
   const admins = await db.user.findMany({ where: { role: "ADMIN", active: true }, select: { id: true } });
   if (admins.length) await db.notification.createMany({ data: admins.map((a) => ({ userId: a.id, title: "Suporte", body: `${intro}: "${subject}".`, link: `/admin/support/${ticketId}` })) });
-  const to = process.env.SUPPORT_EMAIL;
-  if (!to) return;
+  // SUPPORT_EMAIL (Vercel) troca o destino; sem ela, vai para o e-mail público de suporte
+  const to = process.env.SUPPORT_EMAIL || SUPPORT_CONTACT_EMAIL;
   const mail = actionMail(to, `[Suporte Nautiwork] ${subject}`, `${intro}, enviado por ${plainName(from.name)} (${from.email}).`,
     message, "Abrir o pedido", `${base()}/admin/support/${ticketId}`, "Responda pelo painel para que a resposta fique registrada no histórico do pedido.");
   mail.html = mail.html.replace(`<p>${escapeHtml(message)}</p>`, `<p style="white-space:pre-line">${escapeHtml(message)}</p>`);

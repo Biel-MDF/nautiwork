@@ -7,7 +7,9 @@ import * as ImagePicker from "expo-image-picker";
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 import { api, ApiError, authHeaders } from "@/lib/api";
 import { API_URL } from "@/lib/config";
-import { Button, Chip, s } from "@/components/ui";
+import { Button, Chip, Empty, Loading, s } from "@/components/ui";
+import { SignInPrompt } from "@/components/SignInPrompt";
+import { useAuth } from "@/lib/auth";
 import { c, font, r } from "@/theme";
 
 type Exp = { company: string; role: string; description: string | null; startDate: string; endDate: string | null };
@@ -27,7 +29,15 @@ const monthYear = (iso: string | null) => (iso ? `${iso.slice(5, 7)}/${iso.slice
  * Preencher o perfil com o currículo: PDF, foto da galeria ou da câmera. O servidor lê por regras
  * (sem IA), devolve só o que falta e nada é salvo até a pessoa marcar e confirmar.
  */
-export default function ResumeImport() {
+export default function ResumeImportScreen() {
+  const { ready, me } = useAuth();
+  if (!ready) return <Loading />;
+  if (!me) return <SignInPrompt icon="document-text-outline" title="Preencha o perfil com o currículo" text="Entre na sua conta de candidato para ler um PDF ou uma foto do currículo." />;
+  if (me.role !== "CANDIDATE") return <Empty icon="document-text-outline" title="Só para candidatos" text="A leitura de currículo preenche o perfil de candidato. Contas de empresa e da equipe não têm currículo." />;
+  return <ResumeImport />;
+}
+
+function ResumeImport() {
   const [busy, setBusy] = useState<"read" | "save" | null>(null);
   const [error, setError] = useState("");
   const [done, setDone] = useState("");

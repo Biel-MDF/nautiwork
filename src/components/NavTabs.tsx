@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useSitePath } from "@/lib/use-site-path";
 
 // Abas públicas. Cada uma tem uma descrição curta (aparece como dica e é lida por leitores de tela).
 export const tabs = [
@@ -13,7 +13,7 @@ export const tabs = [
 ] as const;
 
 export function NavTabs({ variant }: { variant: "desktop" | "mobile" }) {
-  const path = usePathname();
+  const path = useSitePath();
   const isActive = (href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(href + "/"));
   return (
     <ul className={variant === "desktop" ? "hidden items-center gap-1 sm:flex" : "flex justify-around sm:hidden"}>

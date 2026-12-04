@@ -2,7 +2,8 @@
 // Botão "Voltar" do topo. Volta para a página anterior dentro do site; se a pessoa chegou
 // direto (link externo, página recarregada), vai para a página "pai" do endereço atual,
 // por exemplo /jobs/123 → /jobs. Assim o botão nunca leva para fora do site nem fica parado.
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
+import { useSitePath } from "@/lib/use-site-path";
 import { parentOf } from "@/lib/nav";
 import { useEffect } from "react";
 
@@ -15,7 +16,7 @@ function writeStack(s: string[]) { try { sessionStorage.setItem(KEY, JSON.string
 
 /** Registra a navegação dentro do site (fica no layout raiz). */
 export function NavHistory() {
-  const path = usePathname();
+  const path = useSitePath();
   useEffect(() => {
     // filtros e abas mudam só a busca; para "voltar" conta a página
     const here = path;
@@ -31,7 +32,7 @@ export function NavHistory() {
 /** Página "pai" de um endereço, para quando não há para onde voltar. */
 export function BackButton({ className = "" }: { className?: string }) {
   const router = useRouter();
-  const path = usePathname();
+  const path = useSitePath();
   if (path === "/") return null;
 
   function back() {

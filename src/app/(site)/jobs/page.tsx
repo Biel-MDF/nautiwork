@@ -1,6 +1,7 @@
 import Form from "next/form";
 import Link from "next/link";
 import { Suspense } from "react";
+import { redirect } from "next/navigation";
 import { Empty, JobCard, JobRow } from "@/components/ui";
 import { jobsPublic } from "@/modules/public-data";
 import { searchJobs } from "@/modules/jobs.service";
@@ -26,6 +27,8 @@ export default async function Jobs(props: { searchParams: Promise<Record<string,
   const personal = (clean.maxMin && viewer.home) || (clean.sort === "compativeis" && canRank);
   const parsed = personal ? await searchJobs(clean, viewer.home, canRank ? viewer.score : undefined).catch(() => null) : pub.parsed;
   const qs = (page: number) => new URLSearchParams({ ...clean, page: String(page) }).toString();
+  // página depois da última (link antigo, filtro que reduziu o resultado): vai para a última que existe
+  if (parsed && parsed.total > 0 && parsed.page > parsed.pages) redirect(`/jobs?${qs(parsed.pages)}`);
   const active = FILTER_KEYS.filter((k) => clean[k]).length;
 
   // a vaga aberta ao lado: a escolhida (se estiver nesta página) ou a primeira da lista

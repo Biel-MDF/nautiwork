@@ -21,7 +21,7 @@ export const MANUAL_SECTIONS: ManualSection[] = [
     id: "o-que-e", part: "uso", title: "O que é o Nautiwork",
     summary: "Plataforma de empregabilidade que liga candidatos e empresas, com foco em quem procura o primeiro emprego.",
     blocks: [
-      { p: "Slogan: Sua carreira em um oceano de possibilidades. A ideia do nome vem do mar: o mercado de trabalho é amplo, e o Nautiwork funciona como um instrumento de navegação que mostra para onde cada vaga leva." },
+      { p: "O slogan do Nautiwork é \"Sua carreira em um oceano de possibilidades\". O nome vem do mar: o mercado de trabalho é amplo, e a plataforma funciona como um instrumento de navegação que mostra para onde cada vaga leva." },
       { p: "O Nautiwork é uma plataforma de empregabilidade, desenvolvida como Trabalho de Conclusão de Curso do técnico em Desenvolvimento de Sistemas. Candidatos montam o perfil e o currículo, encontram vagas compatíveis e acompanham cada candidatura. Empresas publicam vagas e recebem os candidatos já ordenados por compatibilidade." },
       { p: "O foco é quem está começando: a plataforma explica por que uma vaga combina ou não com o perfil, mostra o salário na busca, dá prazo para a empresa responder e protege contra vagas falsas." },
       { table: { head: ["Onde usar", "Como"], rows: [
@@ -163,7 +163,7 @@ export const MANUAL_SECTIONS: ManualSection[] = [
       { list: [
         "Aparência: tema claro, escuro ou igual ao do sistema, e o jeito de exibir as vagas (compacta, cartões, grade ou lista).",
         "Notificações por e-mail: ligue ou desligue em Configurações.",
-        "Suporte: abra um pedido com categoria e converse com a equipe. Cada resposta gera um aviso. Cada pessoa pode ter até 5 pedidos abertos.",
+        "Suporte: abra um pedido com categoria e converse com a equipe. Cada resposta gera um aviso. Cada pessoa pode ter até 5 pedidos abertos. Sem conta, ou se não conseguir entrar, escreva para nautiwork.br@gmail.com.",
       ] },
     ],
   },
@@ -199,7 +199,7 @@ export const MANUAL_SECTIONS: ManualSection[] = [
         ["Testes", "Vitest (unidade e integração) e teste de fluxo HTTP próprio; integração contínua no GitHub Actions"],
       ] } },
       { p: "Organização: páginas e rotas de API em src/app chamam serviços em src/modules, onde ficam todas as regras de negócio, que usam o Prisma. Componentes de tela não têm regra de negócio, o que permite testar as regras direto contra um banco real." },
-      { p: "Publicação: cada envio para a branch main do GitHub gera um deploy de produção na Vercel, depois que os testes passam no GitHub Actions. As migrações do banco rodam no build." },
+      { p: "Publicação: cada envio para a branch main do GitHub gera um deploy de produção na Vercel, ao mesmo tempo em que os testes rodam no GitHub Actions (ainda não há homologação que segure o deploy até os testes passarem). As migrações do banco rodam no build." },
     ],
   },
   {
@@ -282,7 +282,7 @@ export const MANUAL_SECTIONS: ManualSection[] = [
       { table: { head: ["Tipo", "Quantidade", "O que cobre"], rows: [
         ["Unidade", "112", "Compatibilidade, validações, imagens, limite de tentativas, e-mail, contraste dos temas, regras das vagas, provas, token do app, leitura de currículo, renda média"],
         ["Integração", "71", "Serviços contra PostgreSQL real: candidatura duplicada e simultânea, permissões entre empresas, histórico, currículo, senha, tokens, Imperador, login com o Google"],
-        ["Fluxo HTTP", "214", "Servidor de produção rodando: cadastro, login, vagas, candidatura, respostas 401, 403, 404 e 409, páginas por perfil, upload, API do app"],
+        ["Fluxo HTTP", "239", "Servidor de produção rodando: cadastro, login, vagas, candidatura, respostas 401, 403, 404 e 409, páginas por perfil, upload, e-mail, API do app, leitura de currículo, Manual e marca"],
       ] } },
       { p: "O GitHub Actions roda tipos, lint, os três grupos de testes e a verificação do app nativo em todo envio para a branch main. Um sinal vermelho impede considerar a versão pronta." },
     ],

@@ -3,7 +3,9 @@
 export const TERMS_VERSION = "2026-11-28";
 export const TERMS_UPDATED_LABEL = "28 de novembro de 2026";
 
-/** Contato do responsável pelos dados (encarregado/DPO). Usa o e-mail de suporte. */
+import { SUPPORT_CONTACT_EMAIL } from "./brand";
+
+/** Contato do responsável pelos dados (encarregado/DPO): o e-mail público de suporte. */
 export function privacyContact() {
-  return process.env.SUPPORT_EMAIL || "ga14012009@gmail.com";
+  return SUPPORT_CONTACT_EMAIL;
 }

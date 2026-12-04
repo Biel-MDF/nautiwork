@@ -1,12 +1,12 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-import { usePathname } from "next/navigation";
+import { useSitePath } from "@/lib/use-site-path";
 import { panelLabel, useMe } from "@/lib/me";
 
 /** Menu da área logada. Marca a página atual (aria-current) com um traço de sonar à esquerda. */
 export function ShellNav({ items }: { items: readonly (readonly [string, string])[] }) {
-  const path = usePathname();
+  const path = useSitePath();
   const me = useMe();
   const active = items.reduce<string | null>((best, [, href]) =>
     (path === href || path.startsWith(href + "/")) && (!best || href.length > best.length) ? href : best, null);

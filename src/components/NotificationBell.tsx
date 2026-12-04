@@ -2,7 +2,7 @@
 // Sino do topo: contador de não lidas (vem de /api/me) e as últimas notificações ao abrir.
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
-import { usePathname } from "next/navigation";
+import { useSitePath } from "@/lib/use-site-path";
 import { api } from "@/lib/client";
 import { meChanged } from "@/lib/me";
 
@@ -14,7 +14,7 @@ export function NotificationBell({ unread, panel }: { unread: number; panel: str
   const id = useId();
   const btn = useRef<HTMLButtonElement>(null);
   const box = useRef<HTMLDivElement>(null);
-  const path = usePathname();
+  const path = useSitePath();
 
   useEffect(() => { setOpen(false); }, [path]);
   useEffect(() => {

@@ -264,6 +264,8 @@ r = await anon.req("GET", "/login");
 check("slogan nas telas de acesso", r.status === 200 && r.text?.includes("Sua carreira em um oceano de "));
 r = await anon.req("GET", "/api/mobile/manual");
 check("slogan no manual do app", r.status === 200 && r.json?.slogan === "Sua carreira em um oceano de possibilidades.");
+r = await fetch(`${BASE}/api/mobile/manual`, { method: "OPTIONS", headers: { Origin: "http://localhost:8081", "Access-Control-Request-Method": "GET", "Access-Control-Request-Headers": "authorization" } });
+check("pré-checagem de CORS do manual do app responde 204", r.status === 204 && r.headers.get("access-control-allow-origin") === "*", `status ${r.status}`);
 r = await anon.req("GET", "/manual");
 check("Manual Nautiwork abre sem login", r.status === 200 && r.text?.includes("Manual Nautiwork") && r.text?.includes("/manual-nautiwork.pdf"));
 r = await fetch(`${BASE}/manual-nautiwork.pdf`);

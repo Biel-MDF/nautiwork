@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View, type TextInputInstance } from "react-native";
-import { router } from "expo-router";
+import { router, Redirect } from "expo-router";
 import { openSite } from "@/lib/site";
 import { useAuth } from "@/lib/auth";
 import { LogoMark, Slogan } from "@/components/Logo";
@@ -8,7 +8,9 @@ import { Button } from "@/components/ui";
 import { c, font, r } from "@/theme";
 
 export default function Login() {
-  const { signIn, signInWithGoogle } = useAuth();
+  const { signIn, signInWithGoogle, me } = useAuth();
+  // quem já entrou e abre esta tela (link antigo, voltar) vai para as vagas
+  const [signedInAtOpen] = useState(!!me);
   const [gBusy, setGBusy] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -31,6 +33,8 @@ export default function Login() {
     catch (e) { setError((e as Error).message); }
     finally { setGBusy(false); }
   };
+
+  if (signedInAtOpen) return <Redirect href="/" />;
 
   const input = { color: c.text, fontSize: 16, borderWidth: 1, borderColor: c.line, borderRadius: r.control, paddingHorizontal: 14, height: 52, backgroundColor: c.surface } as const;
   return (

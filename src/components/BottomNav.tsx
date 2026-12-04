@@ -2,7 +2,7 @@
 // Barra de abas inferior do celular, como num app nativo: as cinco áreas principais ao alcance
 // do polegar. Some no computador (sm:) e enquanto o teclado está aberto, para não cobrir campos.
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useSitePath } from "@/lib/use-site-path";
 import { useEffect, useState } from "react";
 import { useMe } from "@/lib/me";
 
@@ -30,7 +30,7 @@ function useKeyboardOpen() {
 }
 
 export function BottomNav() {
-  const path = usePathname();
+  const path = useSitePath();
   const me = useMe();
   const keyboard = useKeyboardOpen();
   const user = me?.user;

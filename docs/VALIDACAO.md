@@ -1,5 +1,21 @@
 # Validação
 
+## Varredura de 04/12/2026 (versão 1.8.1)
+
+Navegação automática por todos os links internos do site, como visitante, candidato, empresa e administrador, em 1280 e 390 px (114 páginas por largura), registrando status, erros de console, requisições que falham, rolagem horizontal, `h1`, imagens sem `alt`, ids duplicados, botões e campos sem nome e textos como "undefined" ou "NaN". O app nativo foi percorrido na versão web do Expo, tela por tela, como visitante, candidata e empresa.
+
+| Achado | Correção |
+|---|---|
+| Erro de hidratação do React (#418) na página inicial de visitante, na primeira visita depois de uma publicação: a página é gerada como `/visitante` e servida em `/`, e o botão Voltar e o menu mudavam ao carregar | `useSitePath()` (`src/lib/use-site-path.ts`) trata `/visitante` como `/` no menu, nas abas, no sino e no botão Voltar |
+| Manual do app não carregava na versão web logada: a pré-checagem de CORS de `/api/mobile/manual` (rota gerada de antemão) respondia 405 | O middleware responde a pré-checagem de todas as rotas `/api/mobile` com 204 e os cabeçalhos de CORS |
+| `/jobs?page=999` mostrava "Nenhuma vaga" e "Página 999 de 2" | A busca leva para a última página que existe |
+| App: Ler currículo e Excluir conta abriam para visitante; Ler currículo abria para empresa; a tela Entrar aparecia para quem já entrou | Pedem login, avisam que a leitura é só para candidatos e mandam quem já entrou para as vagas |
+| Manual dizia que o deploy espera os testes passarem | Corrigido: deploy e testes correm ao mesmo tempo (falta homologação) |
+| Sobre e Termos falavam em "[Demo]", mas o site mostra o selo "Demo" | Textos alinhados ao selo |
+| Campos de arquivo ocultos da leitura de currículo sem rótulo | `aria-label` em cada um |
+
+Depois das correções, a varredura não encontrou mais problemas.
+
 ## Rodada de 04/12/2026 (versão 1.6.1)
 
 Node 22, PostgreSQL 16 local, build de produção, servidor em `localhost:3000` com `MAIL_DEV_OUTBOX`. Todos os comandos foram rodados de fato.
@@ -12,7 +28,7 @@ Node 22, PostgreSQL 16 local, build de produção, servidor em `localhost:3000` 
 | Unitários | `npm test` | 112/112 em 14 arquivos |
 | Integração | `npm run test:integration` | 71/71 em 7 arquivos |
 | Build | `npm run build` | ok |
-| Fluxo HTTP | `npm run test:smoke` (assistente desligado, padrão) | 238/238 na versão 1.8.0 (236 na 1.7.0, 233 na 1.6.1), incluindo e-mail, PWA, API do app, leitura de currículo, Manual, slogan e arte da marca |
+| Fluxo HTTP | `npm run test:smoke` (assistente desligado, padrão) | 239/239 na versão 1.8.1 (238 na 1.8.0, 236 na 1.7.0, 233 na 1.6.1), incluindo e-mail, PWA, API do app, leitura de currículo, Manual, slogan e arte da marca |
 | Dependências | `npm audit` no site e em `mobile/` | 0 vulnerabilidades nos dois (o `cross-spawn` foi atualizado para 7.1.2 com `npm audit fix`) |
 
 Observação: o teste de fluxo precisa que `APP_URL` e `BASE_URL` apontem para o mesmo endereço; com o servidor em outra porta, a checagem "link de redefinição usa APP_URL" falha por configuração, não por defeito.

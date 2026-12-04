@@ -3,11 +3,19 @@ import { KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } fro
 import { router } from "expo-router";
 import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { Button, s } from "@/components/ui";
+import { Button, Loading, s } from "@/components/ui";
+import { SignInPrompt } from "@/components/SignInPrompt";
 import { c, font, r } from "@/theme";
 
 /** Excluir a conta sem sair do app (as lojas exigem). Pede a senha e a palavra EXCLUIR, como no site. */
-export default function DeleteAccount() {
+export default function DeleteAccountScreen() {
+  const { ready, me } = useAuth();
+  if (!ready) return <Loading />;
+  if (!me) return <SignInPrompt icon="person-outline" title="Entre para excluir a conta" text="A exclusão pede a sua senha, por segurança." />;
+  return <DeleteAccount />;
+}
+
+function DeleteAccount() {
   const { me, signOut } = useAuth();
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");

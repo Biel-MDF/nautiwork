@@ -2,6 +2,7 @@ import { assistantEnabled } from "@/modules/assistant/config";
 import Link from "next/link";
 import { Logo } from "./Logo";
 import { Slogan } from "@/components/Slogan";
+import { SUPPORT_CONTACT_EMAIL } from "@/lib/brand";
 
 const cols: [string, [string, string][]][] = [
   ["Plataforma", [["Vagas", "/jobs"], ["Empresas", "/companies"], ["Mercado por área", "/mercado"], ["Primeiro emprego", "/primeiro-emprego"], ...(assistantEnabled() ? [["Assistente com IA", "/assistente"] as [string, string]] : []), ["App para celular", "/app"], ["Sobre o projeto", "/about"], ["Manual Nautiwork", "/manual"], ["QR code do site", "/qr"]]],
@@ -10,7 +11,7 @@ const cols: [string, [string, string][]][] = [
 ];
 
 export function Footer() {
-  const contact = process.env.SUPPORT_EMAIL || "ga14012009@gmail.com";
+  const contact = SUPPORT_CONTACT_EMAIL;
   return (
     <footer className="mt-auto border-t border-mist/70">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_repeat(3,1fr)]">

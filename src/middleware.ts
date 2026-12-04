@@ -18,6 +18,11 @@ export default auth((req) => {
   // API do app (CORS aberto): só vale o token do cabeçalho. O cookie do site é retirado da
   // requisição, então nada em /api/mobile age ou lê dados com a sessão do navegador.
   if (path.startsWith("/api/mobile/")) {
+    // pré-checagem de CORS respondida aqui, igual para todas as rotas do app (inclusive as
+    // geradas de antemão, como /api/mobile/manual, que não respondem OPTIONS sozinhas)
+    if (req.method === "OPTIONS") return new NextResponse(null, { status: 204, headers: {
+      "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET, POST, PATCH, DELETE, OPTIONS",
+      "Access-Control-Allow-Headers": "Authorization, Content-Type", "Access-Control-Max-Age": "86400" } });
     if (req.method !== "GET" && req.method !== "OPTIONS" && path !== "/api/mobile/session" && path !== "/api/mobile/session/google" && !req.headers.get("authorization"))
       return NextResponse.json({ error: "Entre no app para continuar." }, { status: 401 });
     const headers = new Headers(req.headers);

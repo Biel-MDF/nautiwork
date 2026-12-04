@@ -41,7 +41,7 @@ export default function About() {
 
         <section className="mt-14 grid gap-px overflow-hidden rounded-panel border border-mist bg-mist md:grid-cols-2">
           <div className="bg-casco p-7"><h2 className="text-lg font-semibold">O que ela não faz</h2><p className="mt-2 text-sm leading-relaxed text-abyss/80">Não avalia sua capacidade, não ordena pessoas por mérito e não decide nada sozinha. É uma pista de onde você se encaixa melhor, e a empresa vê o mesmo número que você.</p></div>
-          <div className="bg-casco p-7"><h2 className="text-lg font-semibold">Dados de demonstração</h2><p className="mt-2 text-sm leading-relaxed text-abyss/80">Empresas, vagas e pessoas marcadas com [Demo] são fictícias e servem para testar a plataforma.</p></div>
+          <div className="bg-casco p-7"><h2 className="text-lg font-semibold">Dados de demonstração</h2><p className="mt-2 text-sm leading-relaxed text-abyss/80">Empresas, vagas e pessoas com o selo Demo são fictícias e servem para testar a plataforma.</p></div>
         </section>
         <section className="mt-14" aria-labelledby="regras">
           <h2 id="regras" className="text-2xl font-semibold sm:text-[28px]">Regras que deixam as vagas honestas</h2>

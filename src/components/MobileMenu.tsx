@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useSitePath } from "@/lib/use-site-path";
 import { tabs } from "./NavTabs";
 import { assistantEnabled } from "@/modules/assistant/config";
 
@@ -16,7 +16,7 @@ const more = [
 /** Menu do celular: o que não cabe na barra inferior. */
 export function MobileMenu({ loggedIn }: { loggedIn: boolean }) {
   const [open, setOpen] = useState(false);
-  const path = usePathname();
+  const path = useSitePath();
   const id = useId();
   const btn = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);

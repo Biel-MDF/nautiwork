@@ -120,9 +120,9 @@ export function ResumeImport() {
         <button type="button" className="btn-ghost" disabled={!!busy} onClick={() => pdf.current?.click()}>Enviar PDF</button>
         <button type="button" className="btn-ghost" disabled={!!busy} onClick={() => photo.current?.click()}>Enviar foto</button>
         <button type="button" className="btn-ghost sm:hidden" disabled={!!busy} onClick={() => camera.current?.click()}>Tirar foto</button>
-        <input ref={pdf} type="file" accept="application/pdf" className="sr-only" tabIndex={-1} aria-hidden="true" onChange={(e) => send(e.target.files?.[0])} />
-        <input ref={photo} type="file" accept="image/*" className="sr-only" tabIndex={-1} aria-hidden="true" onChange={(e) => send(e.target.files?.[0])} />
-        <input ref={camera} type="file" accept="image/*" capture="environment" className="sr-only" tabIndex={-1} aria-hidden="true" onChange={(e) => send(e.target.files?.[0])} />
+        <input ref={pdf} type="file" accept="application/pdf" aria-label="Currículo em PDF" className="sr-only" tabIndex={-1} aria-hidden="true" onChange={(e) => send(e.target.files?.[0])} />
+        <input ref={photo} type="file" accept="image/*" aria-label="Foto do currículo" className="sr-only" tabIndex={-1} aria-hidden="true" onChange={(e) => send(e.target.files?.[0])} />
+        <input ref={camera} type="file" accept="image/*" capture="environment" aria-label="Foto do currículo pela câmera" className="sr-only" tabIndex={-1} aria-hidden="true" onChange={(e) => send(e.target.files?.[0])} />
       </div>
       {busy === "read" && <p className="mt-3 text-sm text-abyss/75" role="status">Lendo o currículo. Foto pode levar alguns segundos...</p>}
       <div className="mt-3"><Msg error={error ?? undefined} ok={ok ?? undefined} /></div>
