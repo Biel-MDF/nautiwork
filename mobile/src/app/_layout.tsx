@@ -24,6 +24,7 @@ function Gate() {
       <Stack.Screen name="login" options={{ presentation: "modal", title: "Entrar" }} />
       <Stack.Screen name="delete-account" options={{ title: "Excluir conta" }} />
       <Stack.Screen name="resume-import" options={{ title: "Ler currículo" }} />
+      <Stack.Screen name="manual" options={{ title: "Manual" }} />
     </Stack>
   );
 }

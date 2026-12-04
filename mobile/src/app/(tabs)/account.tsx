@@ -79,6 +79,7 @@ export default function Account() {
         </Group>
       )}
       <Group title="Nautiwork">
+        <Row icon="book-outline" label="Manual Nautiwork" hint="o que o app faz" onPress={() => router.push("/manual")} />
         <Row icon="school-outline" label="Primeiro emprego" onPress={() => web("/primeiro-emprego")} />
         <Row icon="stats-chart-outline" label="O que o mercado pede" onPress={() => web("/mercado")} />
         <Row icon="help-buoy-outline" label="Suporte" onPress={() => web("/support")} />

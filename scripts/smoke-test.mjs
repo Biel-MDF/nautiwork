@@ -255,6 +255,12 @@ r = await anon.req("GET", `/app-login/google?redirect=${encodeURIComponent("http
 check("login do Google no app recusa voltar para site estranho", r.status === 400, `status ${r.status}`);
 r = await anon.req("POST", "/api/mobile/session/google", { code: "x".repeat(30), verifier: "b".repeat(43) });
 check("código falso do Google no app não vira token", r.status === 401, `status ${r.status}`);
+r = await anon.req("GET", "/manual");
+check("Manual Nautiwork abre sem login", r.status === 200 && r.text?.includes("Manual Nautiwork") && r.text?.includes("/manual-nautiwork.pdf"));
+r = await fetch(`${BASE}/manual-nautiwork.pdf`);
+check("PDF do manual é servido", r.status === 200 && (r.headers.get("content-type") ?? "").includes("pdf"), `status ${r.status}`);
+r = await anon.req("GET", "/api/mobile/manual");
+check("manual do app traz as seções de uso", r.status === 200 && r.json?.sections?.length >= 8 && r.json.sections.every((x) => x.blocks?.length));
 r = await anon.req("GET", "/jobs?mercado=ti");
 check("filtro por área de mercado em /jobs responde 200", r.status === 200, `status ${r.status}`);
 
