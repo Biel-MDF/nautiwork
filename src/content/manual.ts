@@ -21,6 +21,7 @@ export const MANUAL_SECTIONS: ManualSection[] = [
     id: "o-que-e", part: "uso", title: "O que é o Nautiwork",
     summary: "Plataforma de empregabilidade que liga candidatos e empresas, com foco em quem procura o primeiro emprego.",
     blocks: [
+      { p: "Slogan: Sua carreira em um oceano de possibilidades. A ideia do nome vem do mar: o mercado de trabalho é amplo, e o Nautiwork funciona como um instrumento de navegação que mostra para onde cada vaga leva." },
       { p: "O Nautiwork é uma plataforma de empregabilidade, desenvolvida como Trabalho de Conclusão de Curso do técnico em Desenvolvimento de Sistemas. Candidatos montam o perfil e o currículo, encontram vagas compatíveis e acompanham cada candidatura. Empresas publicam vagas e recebem os candidatos já ordenados por compatibilidade." },
       { p: "O foco é quem está começando: a plataforma explica por que uma vaga combina ou não com o perfil, mostra o salário na busca, dá prazo para a empresa responder e protege contra vagas falsas." },
       { table: { head: ["Onde usar", "Como"], rows: [

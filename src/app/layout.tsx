@@ -35,14 +35,14 @@ const description = "Veja o quanto cada vaga se aproxima das suas habilidades, c
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.APP_URL ?? "https://nautiwork.vercel.app"),
-  title: { default: "Nautiwork — vagas e candidaturas num só lugar", template: "%s" },
+  title: { default: "Nautiwork — Sua carreira em um oceano de possibilidades", template: "%s" },
   description,
   applicationName: "Nautiwork",
   // iPhone: "Adicionar à Tela de Início" abre em tela cheia, com o nome curto
   appleWebApp: { capable: true, title: "Nautiwork", statusBarStyle: "black-translucent", startupImage },
   formatDetection: { telephone: false },
-  openGraph: { type: "website", locale: "pt_BR", siteName: "Nautiwork", title: "Nautiwork — ache a vaga que combina com o seu rumo", description },
-  twitter: { card: "summary_large_image", title: "Nautiwork — ache a vaga que combina com o seu rumo", description },
+  openGraph: { type: "website", locale: "pt_BR", siteName: "Nautiwork", title: "Nautiwork — Sua carreira em um oceano de possibilidades", description },
+  twitter: { card: "summary_large_image", title: "Nautiwork — Sua carreira em um oceano de possibilidades", description },
 };
 
 export const viewport = { themeColor: "#030A1A", viewportFit: "cover" as const };

@@ -1,6 +1,7 @@
 import { Text, View } from "react-native";
 import Svg, { Circle, Path } from "react-native-svg";
 import { c } from "@/theme";
+import { SLOGAN } from "@/lib/brand";
 
 /** Mesmo símbolo do site: círculo com ondas. */
 export function LogoMark({ size = 30, color = c.tide }: { size?: number; color?: string }) {
@@ -20,5 +21,15 @@ export function Logo() {
       <LogoMark />
       <Text style={{ color: c.text, fontWeight: "700", fontSize: 15, letterSpacing: 2.2 }}>NAUTIWORK</Text>
     </View>
+  );
+}
+
+/** Slogan da marca, como na arte oficial: itálico, com "possibilidades" em destaque. */
+export function Slogan({ size = 15, color = c.tide, align = "center" }: { size?: number; color?: string; align?: "center" | "left" }) {
+  const cut = SLOGAN.lastIndexOf(" ") + 1;
+  return (
+    <Text accessibilityRole="text" style={{ fontSize: size, lineHeight: size * 1.35, fontStyle: "italic", color, textAlign: align }}>
+      {SLOGAN.slice(0, cut)}<Text style={{ fontWeight: "700" }}>{SLOGAN.slice(cut)}</Text>
+    </Text>
   );
 }

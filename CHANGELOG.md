@@ -2,6 +2,18 @@
 
 Todas as mudanças relevantes do Nautiwork, da mais recente para a mais antiga. O formato segue a ideia do [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/): cada versão separa o que foi adicionado, alterado, corrigido e o que mexe em segurança. As versões são numeradas por entrega (versionamento semântico simplificado: a segunda casa sobe a cada lote de funcionalidades, a terceira a cada correção ou ajuste de documentação). Datas no fuso de Brasília.
 
+## [1.7.0] - 2026-12-04
+
+### Adicionado
+- Slogan da marca, "Sua carreira em um oceano de possibilidades.", em itálico com "possibilidades" em destaque:
+  - site: abertura da página inicial, rodapé, telas de acesso, Sobre, capa e introdução do Manual, título padrão das páginas, prévia de link e descrição do app instalável;
+  - app: login, aba Vagas para visitantes, Manual e rodapé da aba Conta, e descrição do app (`app.json`);
+  - `GET /api/mobile/manual` devolve o campo `slogan`.
+- Três checagens novas no teste de fluxo (236 no total).
+
+### Alterado
+- PDF do manual gerado de novo (13 páginas), com o slogan.
+
 ## [1.6.1] - 2026-12-04
 
 ### Alterado

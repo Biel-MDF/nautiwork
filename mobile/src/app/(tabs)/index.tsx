@@ -7,7 +7,7 @@ import { useAuth } from "@/lib/auth";
 import { onJobChange } from "@/lib/events";
 import type { JobCard as Job } from "@/lib/types";
 import { JobCard } from "@/components/JobCard";
-import { Logo } from "@/components/Logo";
+import { Logo, Slogan } from "@/components/Logo";
 import { Chip, Empty, ErrorView, Loading } from "@/components/ui";
 import { c, font, r } from "@/theme";
 
@@ -84,6 +84,7 @@ export default function Jobs() {
   const header = (
     <View style={{ paddingTop: insets.top + 12, paddingHorizontal: 16, gap: 14, paddingBottom: 6 }}>
       <Logo />
+      {!firstName && <Slogan align="left" />}
       <Text style={font.h1}>{firstName ? `Olá, ${firstName}` : "Ache a vaga que combina com você"}</Text>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: c.surface, borderWidth: 1, borderColor: c.line, borderRadius: r.control, paddingHorizontal: 12, height: 50 }}>
         <Ionicons name="search" size={20} color={c.muted} />

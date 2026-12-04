@@ -4,9 +4,10 @@ import { useFetch } from "@/lib/use-fetch";
 import { API_URL } from "@/lib/config";
 import { Button, ErrorView, Loading, s } from "@/components/ui";
 import { c, font, r } from "@/theme";
+import { Slogan } from "@/components/Logo";
 
 type Block = { p: string } | { list: string[] } | { steps: string[] } | { table: { head: string[]; rows: string[][] } } | { note: string };
-type Manual = { title: string; edition: string; pdf: string; sections: { id: string; title: string; summary: string; blocks: Block[] }[] };
+type Manual = { title: string; slogan?: string; edition: string; pdf: string; sections: { id: string; title: string; summary: string; blocks: Block[] }[] };
 
 /** Manual Nautiwork: o mesmo conteúdo da página /manual do site (vem de /api/mobile/manual). */
 export default function ManualScreen() {
@@ -17,6 +18,7 @@ export default function ManualScreen() {
     <ScrollView style={{ flex: 1, backgroundColor: c.bg }} contentContainerStyle={{ padding: 20, gap: 22, paddingBottom: 48 }}>
       <View style={{ gap: 8 }}>
         <Text style={font.h1}>{data.title}</Text>
+        <Slogan align="left" />
         <Text style={font.small}>{data.edition}. O que a plataforma faz e como usar cada parte.</Text>
         <Button title="Abrir o PDF completo" icon="document-outline" variant="ghost" onPress={() => WebBrowser.openBrowserAsync(`${API_URL}${data.pdf}`)} />
       </View>

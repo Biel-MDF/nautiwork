@@ -9,7 +9,7 @@ import { absolute, authHeaders } from "@/lib/api";
 import { useRefreshOnFocus } from "@/lib/use-fetch";
 import { useAuth } from "@/lib/auth";
 import { SignInPrompt } from "@/components/SignInPrompt";
-import { LogoMark } from "@/components/Logo";
+import { LogoMark, Slogan } from "@/components/Logo";
 import { Tag, s } from "@/components/ui";
 import { c, font } from "@/theme";
 
@@ -90,6 +90,7 @@ export default function Account() {
 
       <View style={{ alignItems: "center", gap: 6, marginTop: 8 }}>
         <LogoMark size={28} color={c.faint} />
+        <Slogan size={13} color={c.muted} />
         <Text style={[font.small, { color: c.faint }]}>Nautiwork {Constants.expoConfig?.version ?? ""}</Text>
       </View>
     </ScrollView>

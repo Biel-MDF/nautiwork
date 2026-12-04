@@ -8,7 +8,7 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
     "backgroundColor": "#030A1A",
-    "description": "Vagas com salário visível, compatibilidade com o seu perfil e o acompanhamento de cada candidatura.",
+    "description": "Sua carreira em um oceano de possibilidades. Vagas com salário visível, compatibilidade com o seu perfil e o acompanhamento de cada candidatura.",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "br.com.nautiwork.app",

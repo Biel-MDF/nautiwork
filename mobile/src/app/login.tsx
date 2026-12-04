@@ -3,7 +3,7 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput,
 import { router } from "expo-router";
 import { openSite } from "@/lib/site";
 import { useAuth } from "@/lib/auth";
-import { LogoMark } from "@/components/Logo";
+import { LogoMark, Slogan } from "@/components/Logo";
 import { Button } from "@/components/ui";
 import { c, font, r } from "@/theme";
 
@@ -39,6 +39,7 @@ export default function Login() {
         <View style={{ alignItems: "center", gap: 12, marginBottom: 12 }}>
           <LogoMark size={56} />
           <Text style={[font.h1, { textAlign: "center" }]}>Entre no Nautiwork</Text>
+          <Slogan />
           <Text style={[font.small, { textAlign: "center" }]}>A mesma conta do site: candidatos, empresas e equipe.</Text>
         </View>
         <Button title="Continuar com o Google" icon="logo-google" variant="ghost" onPress={google} loading={gBusy} disabled={busy} />

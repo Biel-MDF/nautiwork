@@ -3,6 +3,7 @@ import { Logo } from "./Logo";
 import { ThemeButton } from "./ThemePicker";
 import { BackButton } from "./BackButton";
 import { SonarConsole } from "./SonarConsole";
+import { Slogan } from "@/components/Slogan";
 
 /**
  * Moldura das telas de acesso (login, cadastro, senha, confirmação de e-mail):
@@ -38,6 +39,7 @@ export function AuthShell({ title, subtitle, notice, children }: {
       </header>
 
       <main className="flex flex-1 flex-col items-center px-5 pb-10 pt-12 sm:pt-16 lg:pt-14">
+        <Slogan className="mb-3 text-center" />
         <h1 className="text-center text-[38px] font-semibold leading-[1.1] sm:text-5xl lg:text-[56px]">{title}</h1>
         {subtitle && <p className="mx-auto mt-4 max-w-[52ch] text-center text-abyss/70">{subtitle}</p>}
         <div className="mt-8 w-full max-w-[420px]">{children}</div>

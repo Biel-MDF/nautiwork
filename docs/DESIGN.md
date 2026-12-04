@@ -61,3 +61,7 @@ Mesmas cores do tema Oceano escuro (`mobile/src/theme.ts`), o mesmo símbolo des
 - **Tela da vaga:** compatibilidade critério por critério com barras, habilidades que faltam em coral, aviso contra golpes e barra fixa embaixo com salvar e candidatar-se.
 - **Candidaturas:** etapa atual em etiqueta colorida e uma barra de progresso de cinco passos.
 - **Tela de abertura e ícone adaptativo do Android** gerados a partir do mesmo símbolo (`mobile/assets/`).
+
+## Slogan
+
+"Sua carreira em um oceano de **possibilidades**." Itálico, na cor de destaque do tema (`text-tide`), com a última palavra em negrito, como na arte oficial da marca. No site, a classe `.slogan` (em `globals.css`) e o componente `src/components/Slogan.tsx`; no app, `Slogan` em `mobile/src/components/Logo.tsx`. A frase vem de `src/lib/brand.ts` e `mobile/src/lib/brand.ts`: mude nos dois lugares.

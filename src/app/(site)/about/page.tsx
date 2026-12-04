@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Slogan } from "@/components/Slogan";
 
 export const metadata = { title: "Sobre — Nautiwork" };
 
@@ -18,6 +19,7 @@ export default function About() {
       <main className="mx-auto max-w-6xl px-4 py-14">
         <div className="max-w-[64ch]">
           <h1 className="text-4xl font-semibold leading-tight sm:text-5xl">Sobre o Nautiwork</h1>
+          <Slogan className="mt-3 text-xl" />
           <p className="mt-5 text-lg leading-relaxed text-abyss/80">Uma plataforma de empregabilidade criada como projeto de TCC. Ela reúne candidatos e empresas em um fluxo simples: perfil, vaga, candidatura e acompanhamento.</p>
         </div>
 

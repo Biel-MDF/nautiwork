@@ -1,4 +1,5 @@
 import { EmperorBadge } from "@/components/Crown";
+import { Slogan } from "@/components/Slogan";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { splitDemo } from "@/lib/display";
@@ -97,6 +98,7 @@ export async function HomePage({ visitor, aviso }: { visitor: boolean; aviso?: s
                 </>
               ) : (
                 <>
+                  <Slogan className="mb-4 text-lg sm:text-xl" />
                   <h1 className="max-w-[14ch] text-[40px] font-semibold leading-[1.05] sm:text-6xl lg:text-[64px]">Ache a vaga que combina com o seu rumo.</h1>
                   <p className="mt-5 max-w-[46ch] text-lg leading-relaxed text-abyss/80">Monte seu perfil, veja o quanto cada vaga se aproxima das suas habilidades e acompanhe cada etapa da candidatura.</p>
                 </>

@@ -8,7 +8,7 @@ export default function manifest(): MetadataRoute.Manifest {
     id: "/",
     name: "Nautiwork: vagas e carreira",
     short_name: "Nautiwork",
-    description: "Vagas com salário visível, compatibilidade com o seu perfil e o acompanhamento de cada candidatura.",
+    description: "Sua carreira em um oceano de possibilidades. Vagas com salário visível, compatibilidade com o seu perfil e o acompanhamento de cada candidatura.",
     lang: "pt-BR",
     dir: "ltr",
     start_url: "/",

@@ -1,6 +1,7 @@
 import { assistantEnabled } from "@/modules/assistant/config";
 import Link from "next/link";
 import { Logo } from "./Logo";
+import { Slogan } from "@/components/Slogan";
 
 const cols: [string, [string, string][]][] = [
   ["Plataforma", [["Vagas", "/jobs"], ["Empresas", "/companies"], ["Mercado por área", "/mercado"], ["Primeiro emprego", "/primeiro-emprego"], ...(assistantEnabled() ? [["Assistente com IA", "/assistente"] as [string, string]] : []), ["App para celular", "/app"], ["Sobre o projeto", "/about"], ["Manual Nautiwork", "/manual"], ["QR code do site", "/qr"]]],
@@ -15,7 +16,8 @@ export function Footer() {
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_repeat(3,1fr)]">
         <div>
           <Logo />
-          <p className="mt-4 max-w-[34ch] text-sm leading-relaxed text-abyss/70">Plataforma de empregabilidade que mostra o quanto cada vaga combina com o seu perfil.</p>
+          <Slogan className="mt-4 text-[15px]" />
+          <p className="mt-2 max-w-[34ch] text-sm leading-relaxed text-abyss/70">Plataforma de empregabilidade que mostra o quanto cada vaga combina com o seu perfil.</p>
           <a href={`mailto:${contact}`} className="mt-4 inline-block text-sm font-medium text-tide hover:text-deep hover:underline">{contact}</a>
         </div>
         {cols.map(([title, links]) => (

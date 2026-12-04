@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ManualSections } from "@/components/ManualBody";
 import { MANUAL_EDITION, MANUAL_TITLE, technicalSections, usageSections } from "@/content/manual";
+import { SLOGAN } from "@/lib/brand";
 
 // Versão completa do manual, feita para virar PDF (scripts/build-manual-pdf.mjs). Cores fixas de
 // impressão, sem o menu do site. Fora do Google: quem procura o manual chega em /manual.
@@ -59,6 +60,7 @@ export default function ManualCompleto() {
           <div className="mp-rule" />
           <h1>{MANUAL_TITLE}</h1>
           <p className="mp-sub">Manual de uso e especificação da plataforma de empregabilidade Nautiwork.</p>
+          <p className="mp-sub"><i>{SLOGAN}</i></p>
         </div>
         <div className="mp-meta">
           <p><b>Projeto:</b> Trabalho de Conclusão de Curso, Técnico em Desenvolvimento de Sistemas</p>

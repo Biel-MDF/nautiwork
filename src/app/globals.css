@@ -43,6 +43,10 @@
 }
 
 @layer components {
+  /* slogan da marca: itálico, na cor de destaque do tema; "possibilidades" em negrito */
+  .slogan { @apply font-display italic font-normal leading-snug text-tide; }
+  .slogan strong { @apply font-semibold; }
+
   /* Imperador: dourado discreto (escurece no tema claro para manter o contraste) */
   .imp-text { color: #F5C451; }
   .imp-badge { color: #F5C451; background-color: rgb(245 196 81 / 0.12); border: 1px solid rgb(245 196 81 / 0.45); }
