@@ -1,6 +1,8 @@
 # Nautiwork
 
-Site: https://nautiwork.vercel.app · Código: https://github.com/Biel-MDF/nautiwork
+Site: https://nautiwork.vercel.app · Código: https://github.com/Biel-MDF/nautiwork · Manual: https://nautiwork.vercel.app/manual
+
+Versão atual: **1.6.1** (04/12/2026). O que mudou em cada versão está em [`CHANGELOG.md`](CHANGELOG.md). A documentação técnica completa (requisitos, arquitetura, regras de negócio, API, segurança, testes e operação) é mantida no documento do projeto; os arquivos de `docs/` são o recorte técnico de cada assunto.
 
 Plataforma de empregabilidade (projeto de TCC) que conecta candidatos e empresas: perfil profissional e currículo, busca de vagas, candidatura, acompanhamento de status e gestão de recrutamento. Funciona no navegador, como app instalável pelo próprio site (PWA) e tem um app nativo para Android e iPhone em `mobile/` (React Native com Expo, não publicado nas lojas).
 
@@ -80,7 +82,7 @@ Ao mudar o `schema.prisma`, crie uma nova migration com `npx prisma migrate dev 
 |---|---|---|
 | `npm test` | 112 unitários: leitura de currículo, renda média, compatibilidade, validações, checagem de imagem, limite de tentativas, e-mail, temas (contraste), regras das vagas, provas, modos do assistente, token do app | nada |
 | `npm run test:integration` | 71 de serviços (inclui o login com o Google) contra um PostgreSQL real: candidatura duplicada (inclusive simultânea), permissões entre empresas, status e histórico, currículo, notificações, senha, imagens, tokens de e-mail, diferenciais, Imperador, dados do assistente | `TEST_DATABASE_URL` no `.env` |
-| `npm run test:smoke` | Cerca de 215 checagens de fluxo HTTP contra o servidor rodando: cadastro, login, vagas, filtros, candidatura, 401/403/404/409, páginas por papel, upload, e-mail, queda de sessão, modo de visualização, PWA, API do app, assistente | servidor rodando e seed aplicado |
+| `npm run test:smoke` | 233 checagens de fluxo HTTP (214 sem a parte de e-mail) contra o servidor rodando: cadastro, login, vagas, filtros, candidatura, 401/403/404/409, páginas por papel, upload, e-mail, queda de sessão, modo de visualização, PWA, API do app, leitura de currículo, Manual, assistente | servidor rodando e seed aplicado |
 | `cd mobile && npm run lint && npm run typecheck` | Lint do Expo e tipos do app nativo | dependências de `mobile/` instaladas |
 
 **Integração contínua:** `.github/workflows/ci.yml` roda tipos, lint, testes unitários, de integração (PostgreSQL em container) e o smoke test completo contra um build de produção. Um segundo job confere o app nativo: tipos, lint, dependências do Expo e empacotamento. Os dois rodam em todo push na `main` e em todo pull request. O resultado aparece na aba Actions do GitHub e como um sinal verde ou vermelho em cada commit.
@@ -104,13 +106,14 @@ Todos os dados do seed são fictícios e marcados com "[Demo]".
 prisma/            schema (22 modelos), 10 migrations e seed
 scripts/           teste de fluxo HTTP (smoke-test.mjs) e seed no deploy
 public/            service worker, ícones, telas de abertura, capturas do app
-src/app/           páginas (49) e Route Handlers (api/, incluindo api/mobile/ do app)
+src/app/           páginas (51) e Route Handlers (api/, incluindo api/mobile/ do app)
 src/components/    UI e formulários (client)
 src/modules/       regras de negócio (vagas, candidaturas, currículo, conta, imagens, compatibilidade, diferenciais, app, assistente)
 src/lib/           auth, rbac, token do app, validações (Zod), db, erros, temas
 src/tests/         testes unitários; src/tests/integration/ com os de banco
 mobile/            app nativo (Expo): src/app (telas), src/lib (API, login), src/components
 docs/              arquitetura, endpoints, segurança, visual e validação
+CHANGELOG.md       histórico de versões
 ```
 
 ## Deploy

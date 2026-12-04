@@ -1,6 +1,6 @@
 # Segurança e dependências
 
-Situação em 29/11/2026: `npm audit` (incluindo dependências de desenvolvimento) retorna **0 vulnerabilidades** no site e no app nativo (`mobile/`). No app, o `minimatch` usado pelo `@expo/fingerprint` (ferramenta de build do Expo) foi forçado para 11.0.9 pelo campo `overrides` do `mobile/package.json`, para fechar a GHSA-g3hv-75wg-m249.
+Situação em 04/12/2026: `npm audit` (incluindo dependências de desenvolvimento) retorna **0 vulnerabilidades** no site e no app nativo (`mobile/`). No app, o `minimatch` usado pelo `@expo/fingerprint` (ferramenta de build do Expo) foi forçado para 11.0.9 pelo campo `overrides` do `mobile/package.json`, para fechar a GHSA-g3hv-75wg-m249. No site, o `cross-spawn` (usado pelo ESLint e pelo `@ai-sdk/mcp`) foi atualizado de 7.0.6 para 7.1.2 com `npm audit fix` em 04/12/2026, para fechar a GHSA-ghv9-86vm-4v8m e a GHSA-m6qr-m48x-3xhh (só afetam Windows).
 
 ## Atualizações feitas
 

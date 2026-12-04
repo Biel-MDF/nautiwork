@@ -1,5 +1,22 @@
 # Validação
 
+## Rodada de 04/12/2026 (versão 1.6.1)
+
+Node 22, PostgreSQL 16 local, build de produção, servidor em `localhost:3000` com `MAIL_DEV_OUTBOX`. Todos os comandos foram rodados de fato.
+
+| Etapa | Comando | Resultado |
+|---|---|---|
+| Schema | `npx prisma validate` | válido; 22 modelos, 9 enumerações, 10 migrations |
+| Tipos | `npx tsc --noEmit` | 0 erros |
+| Lint | `npm run lint` (`--max-warnings=0`) | sem avisos |
+| Unitários | `npm test` | 112/112 em 14 arquivos |
+| Integração | `npm run test:integration` | 71/71 em 7 arquivos |
+| Build | `npm run build` | ok |
+| Fluxo HTTP | `npm run test:smoke` (assistente desligado, padrão) | 233/233, incluindo e-mail, PWA, API do app, leitura de currículo e Manual |
+| Dependências | `npm audit` no site e em `mobile/` | 0 vulnerabilidades nos dois (o `cross-spawn` foi atualizado para 7.1.2 com `npm audit fix`) |
+
+Observação: o teste de fluxo precisa que `APP_URL` e `BASE_URL` apontem para o mesmo endereço; com o servidor em outra porta, a checagem "link de redefinição usa APP_URL" falha por configuração, não por defeito.
+
 ## Rodada de 29/11/2026 (site, app instalável e app nativo)
 
 Node 22, PostgreSQL 16 local, build de produção. Todos os comandos foram rodados de fato.

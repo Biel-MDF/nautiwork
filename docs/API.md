@@ -105,6 +105,15 @@ Usada pelo app em `mobile/`. Só vale o token do cabeçalho `Authorization: Bear
 | GET | /api/mobile/notifications | logado | Até 50 notificações |
 | PATCH | /api/mobile/notifications | logado | Marca como lidas (mesma regra de `/api/notifications`) |
 | POST | /api/mobile/resume/read e /api/mobile/resume/apply | candidato | Mesmas regras de `/api/profile/resume/*` |
+| GET | /api/mobile/manual | público | Conteúdo do Manual Nautiwork (mesma fonte de `/manual`, `src/content/manual.ts`) |
 | DELETE | /api/mobile/account | candidato ou empresa | Exclui a conta (mesma regra de `/api/account`) |
 
 Erros: JSON `{error, fields?}` com 400, 401, 403, 404, 409, 413 (imagem grande), 415 (formato não aceito), 422, 429, 500 ou 503. Falhas da IA durante a resposta do assistente chegam no próprio streaming, já traduzidas.
+
+## Rotas fora de `/api`
+
+| Método | Rota | Descrição |
+|---|---|---|
+| GET | /qr/:file | QR code do site (`nautiwork.svg` ou `nautiwork.png`) |
+| POST | /sentry-tunnel | Repassa ao Sentry os eventos de erro do navegador |
+| GET | /app-login/google | Começa o login do app com o Google: recebe o desafio (`ch`) e o endereço de volta do app, passa pelo Google e devolve um código de 2 minutos para `POST /api/mobile/session/google` |
