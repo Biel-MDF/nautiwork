@@ -1,4 +1,5 @@
 import { Text, View } from "react-native";
+import { Image } from "expo-image";
 import Svg, { Circle, Path } from "react-native-svg";
 import { c } from "@/theme";
 import { SLOGAN } from "@/lib/brand";
@@ -31,5 +32,15 @@ export function Slogan({ size = 15, color = c.tide, align = "center" }: { size?:
     <Text accessibilityRole="text" style={{ fontSize: size, lineHeight: size * 1.35, fontStyle: "italic", color, textAlign: align }}>
       {SLOGAN.slice(0, cut)}<Text style={{ fontWeight: "700" }}>{SLOGAN.slice(cut)}</Text>
     </Text>
+  );
+}
+
+/** Arte oficial da marca (logo, nome e slogan sobre ondas), no topo da aba Vagas. Mesma faixa do site. */
+export function BrandBanner() {
+  return (
+    <View style={{ borderRadius: 16, overflow: "hidden", borderWidth: 1, borderColor: c.line, backgroundColor: "#ffffff" }}>
+      <Image source={require("../../assets/brand-banner.jpg")} style={{ width: "100%", aspectRatio: 1080 / 569 }} contentFit="cover"
+        accessible accessibilityLabel={`Nautiwork. ${SLOGAN}`} />
+    </View>
   );
 }

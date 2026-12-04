@@ -12,7 +12,7 @@ Node 22, PostgreSQL 16 local, build de produção, servidor em `localhost:3000` 
 | Unitários | `npm test` | 112/112 em 14 arquivos |
 | Integração | `npm run test:integration` | 71/71 em 7 arquivos |
 | Build | `npm run build` | ok |
-| Fluxo HTTP | `npm run test:smoke` (assistente desligado, padrão) | 236/236 na versão 1.7.0 (233 na 1.6.1), incluindo e-mail, PWA, API do app, leitura de currículo, Manual e slogan |
+| Fluxo HTTP | `npm run test:smoke` (assistente desligado, padrão) | 238/238 na versão 1.8.0 (236 na 1.7.0, 233 na 1.6.1), incluindo e-mail, PWA, API do app, leitura de currículo, Manual, slogan e arte da marca |
 | Dependências | `npm audit` no site e em `mobile/` | 0 vulnerabilidades nos dois (o `cross-spawn` foi atualizado para 7.1.2 com `npm audit fix`) |
 
 Observação: o teste de fluxo precisa que `APP_URL` e `BASE_URL` apontem para o mesmo endereço; com o servidor em outra porta, a checagem "link de redefinição usa APP_URL" falha por configuração, não por defeito.

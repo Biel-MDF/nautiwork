@@ -257,6 +257,9 @@ r = await anon.req("POST", "/api/mobile/session/google", { code: "x".repeat(30),
 check("código falso do Google no app não vira token", r.status === 401, `status ${r.status}`);
 r = await anon.req("GET", "/");
 check("slogan na página inicial", r.status === 200 && r.text?.includes("Sua carreira em um oceano de ") && r.text?.includes("possibilidades."));
+check("arte da marca no topo do início", r.text?.includes("/brand/nautiwork-banner-1440.webp") && r.text?.includes('alt="Nautiwork. Sua carreira em um oceano de possibilidades."'));
+r = await fetch(`${BASE}/brand/nautiwork-banner-720.webp`);
+check("arte da marca servida em WebP", r.status === 200 && (r.headers.get("content-type") ?? "").includes("image/webp"));
 r = await anon.req("GET", "/login");
 check("slogan nas telas de acesso", r.status === 200 && r.text?.includes("Sua carreira em um oceano de "));
 r = await anon.req("GET", "/api/mobile/manual");

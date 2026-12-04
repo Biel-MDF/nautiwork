@@ -65,3 +65,8 @@ Mesmas cores do tema Oceano escuro (`mobile/src/theme.ts`), o mesmo símbolo des
 ## Slogan
 
 "Sua carreira em um oceano de **possibilidades**." Itálico, na cor de destaque do tema (`text-tide`), com a última palavra em negrito, como na arte oficial da marca. No site, a classe `.slogan` (em `globals.css`) e o componente `src/components/Slogan.tsx`; no app, `Slogan` em `mobile/src/components/Logo.tsx`. A frase vem de `src/lib/brand.ts` e `mobile/src/lib/brand.ts`: mude nos dois lugares.
+
+## Arte da marca
+
+A arte oficial (símbolo com ondas, "NAUTIWORK" e o slogan sobre ondas azuis) aparece no topo da página inicial do site e da aba Vagas do app. Foi recortada da original (1672 × 941) para uma faixa de 1480 × 780, mantendo as ondas das bordas e o slogan inteiro. Fica num cartão com fundo branco, borda (`border-line`), cantos de 16 px e sombra, para funcionar igual no tema claro e no escuro. No site, até 600 px de largura (`.brand-banner`), em WebP de 720 e 1440 px escolhido pelo `srcset`; no app, JPEG de 1080 px pelo `expo-image`. O texto alternativo é "Nautiwork. Sua carreira em um oceano de possibilidades.". Como a arte já traz o slogan, a linha de slogan em texto saiu da abertura do início (continua no rodapé, no acesso, em Sobre e no Manual).
+

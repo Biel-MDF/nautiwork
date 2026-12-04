@@ -2,6 +2,15 @@
 
 Todas as mudanças relevantes do Nautiwork, da mais recente para a mais antiga. O formato segue a ideia do [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/): cada versão separa o que foi adicionado, alterado, corrigido e o que mexe em segurança. As versões são numeradas por entrega (versionamento semântico simplificado: a segunda casa sobe a cada lote de funcionalidades, a terceira a cada correção ou ajuste de documentação). Datas no fuso de Brasília.
 
+## [1.8.0] - 2026-12-04
+
+### Adicionado
+- Arte oficial da marca no topo da página inicial do site (visitante e logado) e da aba Vagas do app: recortada em faixa, num cartão com borda e sombra, em WebP de 720 e 1440 px no site e JPEG de 1080 px no app.
+- Duas checagens novas no teste de fluxo (238 no total).
+
+### Alterado
+- A linha de slogan em texto saiu da abertura do início e do topo da aba Vagas, porque a arte já traz o slogan. No app, a arte substitui o logo pequeno do topo da aba Vagas.
+
 ## [1.7.0] - 2026-12-04
 
 ### Adicionado

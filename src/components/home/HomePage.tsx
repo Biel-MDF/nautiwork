@@ -1,5 +1,5 @@
 import { EmperorBadge } from "@/components/Crown";
-import { Slogan } from "@/components/Slogan";
+import { BrandBanner } from "@/components/BrandBanner";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { splitDemo } from "@/lib/display";
@@ -84,7 +84,10 @@ export async function HomePage({ visitor, aviso }: { visitor: boolean; aviso?: s
                 fill="none" stroke="rgb(var(--c-tide))" strokeOpacity={0.07 - i * 0.004} strokeWidth="1" />
             ))}
           </svg>
-          <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 pb-16 pt-10 sm:pb-20 sm:pt-14 lg:grid-cols-[1.1fr_1fr] lg:items-start lg:gap-8">
+          <div className="relative mx-auto max-w-6xl px-4 pt-6 sm:pt-8">
+            <BrandBanner className="mx-auto max-w-[600px]" />
+          </div>
+          <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 pb-16 pt-8 sm:pb-20 sm:pt-8 lg:grid-cols-[1.1fr_1fr] lg:items-start lg:gap-8">
             {/* alinhado ao topo: abrir o painel do radar não empurra o texto */}
             <div className="lg:pt-10">
               {personal ? (
@@ -98,7 +101,6 @@ export async function HomePage({ visitor, aviso }: { visitor: boolean; aviso?: s
                 </>
               ) : (
                 <>
-                  <Slogan className="mb-4 text-lg sm:text-xl" />
                   <h1 className="max-w-[14ch] text-[40px] font-semibold leading-[1.05] sm:text-6xl lg:text-[64px]">Ache a vaga que combina com o seu rumo.</h1>
                   <p className="mt-5 max-w-[46ch] text-lg leading-relaxed text-abyss/80">Monte seu perfil, veja o quanto cada vaga se aproxima das suas habilidades e acompanhe cada etapa da candidatura.</p>
                 </>
