@@ -11,7 +11,7 @@ Plataforma de empregabilidade (projeto de TCC) que conecta candidatos e empresas
 ## Tecnologias
 Next.js 15.5.29 (App Router), React 19, TypeScript, Tailwind CSS 3, PostgreSQL, Prisma 5, Auth.js (next-auth 5.0.0-beta.32, credenciais + JWT), Zod 4, Vitest 5, bcryptjs, jose (token do app), AI SDK 7 (assistente, pela Vercel AI Gateway), Sentry. E-mail pelo Resend e limite de tentativas pelo Upstash Redis, ambos opcionais e chamados por HTTP, sem SDK.
 
-App nativo (`mobile/`): Expo SDK 58, React Native 0.85, expo-router, expo-secure-store, expo-image, react-native-svg.
+App nativo (`mobile/`): Expo SDK 58, React Native 0.88.1, expo-router, expo-secure-store, expo-image, react-native-svg.
 
 ## Funcionalidades
 - Cadastro, login e logout; entrar com o Google (site e app, quando `AUTH_GOOGLE_ID` e `AUTH_GOOGLE_SECRET` estão configurados: só e-mail confirmado pelo Google, liga à conta com o mesmo e-mail ou cria uma de candidato); senhas com bcrypt; sessão JWT conferida no banco a cada requisição (conta ativa e versão de sessão).
